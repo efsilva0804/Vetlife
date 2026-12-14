@@ -1,0 +1,3905 @@
+<!DOCTYPE html>
+<!--
+  Folio — Interactive Data Visualization & Dashboard Template
+  WCAG 2.2 AA Contrast Verification across all 7 themes:
+  All 34 colour pairs per theme (text >= 4.5:1, graphics/UI >= 3.0:1) are defined
+  in the theme blocks below (--paper, --paper-raised, --ink, --ink-2, --ink-3,
+  --rule, --band, --white, --violet, --violet-ink, --vermilion, --vermilion-ink,
+  --magenta, --on-violet, --on-vermilion, --on-magenta, --violet-100..600,
+  --vermilion-tint, --violet-tint, --neutral-data).
+  Notes:
+  - -violet, -vermilion and -magenta represent data series A, B and C across themes.
+  - -white represents ink on the header band and on dark heatmap cells (500-600);
+    in Night Edition the band is light amber (#F2B84B), so -white is #121318.
+  - -vermilion-ink is used whenever series-B colour appears as text on paper.
+-->
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#6C50F6">
+  <script>
+    (function () {
+      var ids = ['lavender-press','newsprint','night-edition','gazette-mono','swiss-poster','forest-ochre','riso-pastel'];
+      var t = 'lavender-press';
+      try { var s = localStorage.getItem('folio.theme.v1'); if (ids.indexOf(s) > -1) t = s; } catch (e) {}
+      document.documentElement.setAttribute('data-theme', t);
+      document.documentElement.classList.add('has-cover');
+    })();
+  </script>
+  <title>Vet Life — Painel Financeiro 2026</title>
+  <meta name="description" content="Painel editorial interativo da Vet Life Centro Veterinário com análise completa dos lançamentos financeiros do SimplesVet (Jan–Nov 2026): DRE, margens, mapa de calor, ponto de equilíbrio OLS e exportação CSV.">
+  <meta name="keywords" content="Vet Life Centro Veterinário, painel financeiro, DRE, SimplesVet, fluxo de caixa, ponto de equilíbrio, clínica veterinária, análise financeira 2026">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vet Life Centro Veterinário">
+  <meta property="og:title" content="Vet Life — Painel Financeiro 2026">
+  <meta property="og:description" content="Painel editorial interativo da Vet Life Centro Veterinário com análise completa dos lançamentos financeiros do SimplesVet (Jan–Nov 2026): DRE, margens, mapa de calor, ponto de equilíbrio OLS e exportação CSV.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Vet Life — Painel Financeiro 2026">
+  <meta name="twitter:description" content="Painel editorial interativo da Vet Life Centro Veterinário com análise completa dos lançamentos financeiros do SimplesVet (Jan–Nov 2026): DRE, margens, mapa de calor, ponto de equilíbrio OLS e exportação CSV.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Vet Life — Painel Financeiro 2026",
+    "applicationCategory": "FinanceApplication",
+    "operatingSystem": "All",
+    "description": "Painel interativo de visualização financeira da Vet Life Centro Veterinário baseado nos lançamentos reais do SimplesVet (Jan–Nov 2026, 74 contas DRE), com 10 gráficos SVG, regressão de ponto de equilíbrio, 7 temas WCAG AA e exportação CSV."
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      /* Derived theme-agnostic tokens (--violet/--vermilion/--magenta mean data series A/B/C) */
+      --band-hairline: color-mix(in srgb, var(--white) 45%, transparent);
+      --band-rule: color-mix(in srgb, var(--white) 25%, transparent);
+      --band-progress: color-mix(in srgb, var(--white) 60%, transparent);
+      --grid-line: color-mix(in srgb, var(--violet) 15%, transparent);
+      --scrim: color-mix(in srgb, var(--ink) 38%, transparent);
+      color-scheme: light;
+
+      /* Type families */
+      --font-sans: "Geist", "Inter", "Helvetica Neue", Arial, system-ui, sans-serif;
+      --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      /* Fluid type scale */
+      --t-numeral: clamp(96px, 13vw, 232px);
+      --t-display: clamp(44px, 5.2vw, 84px);
+      --t-h2: clamp(32px, 3.4vw, 54px);
+      --t-kpi: clamp(44px, 4.6vw, 76px);
+      --t-h3: 24px;
+      --t-lede: clamp(18px, 1.5vw, 21px);
+      --t-body: 15px;
+      --t-label: 13px;
+      --t-micro: 11px;
+
+      /* 8pt spacing scale */
+      --s-1: 4px;
+      --s-2: 8px;
+      --s-3: 16px;
+      --s-4: 24px;
+      --s-5: 32px;
+      --s-6: 48px;
+      --s-7: 64px;
+      --s-8: 96px;
+      --s-9: 128px;
+      --s-10: 192px;
+
+      /* Grid */
+      --gutter: 24px;
+      --outer-margin: clamp(20px, 4vw, 64px);
+      --container-max: 1440px;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.2, 0, 0, 1);
+      --ease-in-out: cubic-bezier(0.7, 0, 0.2, 1);
+      --ease-std: cubic-bezier(0.4, 0, 0.2, 1);
+      --d-1: 120ms;
+      --d-2: 240ms;
+      --d-3: 600ms;
+      --d-4: 900ms;
+      --d-5: 1200ms;
+    }
+
+    :root[data-theme="night-edition"] {
+      --scrim: color-mix(in srgb, #000000 62%, transparent);
+      color-scheme: dark;
+    }
+
+    /* Curated Theme Blocks (single source of truth for both :root and [data-swatch]) */
+    :root,
+    :root[data-theme="lavender-press"],
+    [data-swatch="lavender-press"] {
+      --paper: #E8E6EF;
+      --paper-raised: #F4F3F8;
+      --ink: #121116;
+      --ink-2: #4A4752;
+      --ink-3: #625F6B;
+      --rule: #B8B4C4;
+      --band: #6C50F6;
+      --white: #FFFFFF;
+      --violet: #7C63FF;
+      --violet-ink: #5A3BE6;
+      --vermilion: #E2492C;
+      --vermilion-ink: #B5321A;
+      --magenta: #C04BD9;
+      --on-violet: #121116;
+      --on-vermilion: #121116;
+      --on-magenta: #121116;
+      --violet-100: #E4DFFC;
+      --violet-200: #C9BEFB;
+      --violet-300: #A797FC;
+      --violet-400: #7C63FF;
+      --violet-500: #5A3BE6;
+      --violet-600: #3A22A8;
+      --vermilion-tint: #F2A391;
+      --violet-tint: #B9ABFB;
+      --neutral-data: #CFCBD9;
+    }
+
+    :root[data-theme="newsprint"],
+    [data-swatch="newsprint"] {
+      --paper: #F0EADB;
+      --paper-raised: #F8F4EA;
+      --ink: #1A1714;
+      --ink-2: #4A4239;
+      --ink-3: #655B4F;
+      --rule: #C9BEA9;
+      --band: #1A1714;
+      --white: #F0EADB;
+      --violet: #2C4F8C;
+      --violet-ink: #2C4F8C;
+      --vermilion: #B23A1E;
+      --vermilion-ink: #9E3219;
+      --magenta: #8C6A1C;
+      --on-violet: #F8F4EA;
+      --on-vermilion: #F8F4EA;
+      --on-magenta: #F8F4EA;
+      --violet-100: #E4E3E0;
+      --violet-200: #C3CAD6;
+      --violet-300: #94A5C0;
+      --violet-400: #6D84AC;
+      --violet-500: #2C4F8C;
+      --violet-600: #1B2F57;
+      --vermilion-tint: #E6AE9C;
+      --violet-tint: #A9B8D2;
+      --neutral-data: #D6CDBB;
+    }
+
+    :root[data-theme="night-edition"],
+    [data-swatch="night-edition"] {
+      --paper: #121318;
+      --paper-raised: #1C1E25;
+      --ink: #ECEAF2;
+      --ink-2: #B9B6C4;
+      --ink-3: #9893A3;
+      --rule: #3A3C47;
+      --band: #F2B84B;
+      --white: #121318;
+      --violet: #8FA2FF;
+      --violet-ink: #A9B6FF;
+      --vermilion: #FF7A59;
+      --vermilion-ink: #FF8F73;
+      --magenta: #E58AF0;
+      --on-violet: #121318;
+      --on-vermilion: #121318;
+      --on-magenta: #121318;
+      --violet-100: #1E2133;
+      --violet-200: #283063;
+      --violet-300: #33408A;
+      --violet-400: #3F52A8;
+      --violet-500: #8FA2FF;
+      --violet-600: #C7D0FF;
+      --vermilion-tint: #6B3A30;
+      --violet-tint: #3B437A;
+      --neutral-data: #3A3C47;
+    }
+
+    :root[data-theme="gazette-mono"],
+    [data-swatch="gazette-mono"] {
+      --paper: #FFFFFF;
+      --paper-raised: #F4F4F4;
+      --ink: #0A0A0A;
+      --ink-2: #3D3D3D;
+      --ink-3: #595959;
+      --rule: #BDBDBD;
+      --band: #0A0A0A;
+      --white: #FFFFFF;
+      --violet: #4A4A4A;
+      --violet-ink: #0A0A0A;
+      --vermilion: #8C8C8C;
+      --vermilion-ink: #4A4A4A;
+      --magenta: #6B6B6B;
+      --on-violet: #FFFFFF;
+      --on-vermilion: #0A0A0A;
+      --on-magenta: #FFFFFF;
+      --violet-100: #F0F0F0;
+      --violet-200: #D6D6D6;
+      --violet-300: #B3B3B3;
+      --violet-400: #8C8C8C;
+      --violet-500: #4A4A4A;
+      --violet-600: #1F1F1F;
+      --vermilion-tint: #CFCFCF;
+      --violet-tint: #A6A6A6;
+      --neutral-data: #E0E0E0;
+    }
+
+    :root[data-theme="swiss-poster"],
+    [data-swatch="swiss-poster"] {
+      --paper: #F3F1EC;
+      --paper-raised: #FBFAF7;
+      --ink: #111111;
+      --ink-2: #3F3F3F;
+      --ink-3: #5E5E5E;
+      --rule: #C4C1BA;
+      --band: #D7141A;
+      --white: #FFFFFF;
+      --violet: #D7141A;
+      --violet-ink: #B5101A;
+      --vermilion: #1E4FD6;
+      --vermilion-ink: #1A44B8;
+      --magenta: #808080;
+      --on-violet: #FFFFFF;
+      --on-vermilion: #FFFFFF;
+      --on-magenta: #111111;
+      --violet-100: #F6E3DF;
+      --violet-200: #F0BDB5;
+      --violet-300: #E88A7F;
+      --violet-400: #E0564C;
+      --violet-500: #C21218;
+      --violet-600: #7E0B10;
+      --vermilion-tint: #B5C6F2;
+      --violet-tint: #EFA49C;
+      --neutral-data: #D9D6CF;
+    }
+
+    :root[data-theme="forest-ochre"],
+    [data-swatch="forest-ochre"] {
+      --paper: #EAE6D6;
+      --paper-raised: #F4F1E6;
+      --ink: #18201A;
+      --ink-2: #3F4A40;
+      --ink-3: #58625A;
+      --rule: #BDB89F;
+      --band: #24432E;
+      --white: #F4F1E6;
+      --violet: #3B7A4B;
+      --violet-ink: #2C6339;
+      --vermilion: #8F5B06;
+      --vermilion-ink: #835406;
+      --magenta: #A5432A;
+      --on-violet: #F4F1E6;
+      --on-vermilion: #F4F1E6;
+      --on-magenta: #F4F1E6;
+      --violet-100: #E3E5D3;
+      --violet-200: #C3D3B6;
+      --violet-300: #9DBB92;
+      --violet-400: #76A06F;
+      --violet-500: #2F6A3F;
+      --violet-600: #1B3F26;
+      --vermilion-tint: #E2C48B;
+      --violet-tint: #A9C6A3;
+      --neutral-data: #D3CDB6;
+    }
+
+    :root[data-theme="riso-pastel"],
+    [data-swatch="riso-pastel"] {
+      --paper: #F7F2E8;
+      --paper-raised: #FDFAF4;
+      --ink: #22203A;
+      --ink-2: #4C4864;
+      --ink-3: #625E7A;
+      --rule: #D9CFE0;
+      --band: #D6246E;
+      --white: #FFFFFF;
+      --violet: #0074BE;
+      --violet-ink: #005E9C;
+      --vermilion: #D6246E;
+      --vermilion-ink: #B01A58;
+      --magenta: #007F78;
+      --on-violet: #FFFFFF;
+      --on-vermilion: #FFFFFF;
+      --on-magenta: #FFFFFF;
+      --violet-100: #EAF1F7;
+      --violet-200: #CFE3F2;
+      --violet-300: #A6CDEB;
+      --violet-400: #6FB0E0;
+      --violet-500: #0067A8;
+      --violet-600: #00446F;
+      --vermilion-tint: #F7B6CF;
+      --violet-tint: #B5D8F2;
+      --neutral-data: #E3DCEB;
+    }
+
+    @media (min-width: 1280px) {
+      :root {
+        --t-body: 16px;
+      }
+    }
+
+    @media (max-width: 767px) {
+      :root {
+        --gutter: 16px;
+        --t-numeral: clamp(72px, 26vw, 120px);
+      }
+    }
+
+    @media (max-width: 479px) {
+      :root {
+        --t-display: clamp(34px, 9.5vw, 44px);
+        --t-h2: clamp(26px, 7.2vw, 32px);
+        --t-kpi: clamp(34px, 9.5vw, 44px);
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scrollbar-gutter: stable;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: clip;
+    }
+
+    html.panel-open {
+      overflow: hidden;
+    }
+
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation-duration: 400ms;
+      animation-timing-function: var(--ease-std);
+    }
+
+    html.theme-fading body,
+    html.theme-fading body *:not(svg *):not([style*="transition"]) {
+      transition:
+        background-color 400ms var(--ease-std),
+        color 400ms var(--ease-std),
+        border-color 400ms var(--ease-std),
+        outline-color 400ms var(--ease-std) !important;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: var(--t-body);
+      line-height: 1.55;
+      font-variant-numeric: lining-nums;
+      overflow-x: clip;
+    }
+
+    /* Typography helpers */
+    .num, table td[data-num], .kpi-num, .band-folio, .pager-link, .tt-val {
+      font-feature-settings: "ss01" 0;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+
+    h1, h2, h3, p, ul, ol, figure, figcaption, blockquote {
+      margin: 0;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--violet-ink);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .skip-link {
+      position: fixed;
+      top: var(--s-2);
+      left: var(--s-3);
+      z-index: 300;
+      background: var(--ink);
+      color: var(--paper);
+      padding: var(--s-2) var(--s-3);
+      font-size: var(--t-label);
+      font-weight: 500;
+      text-decoration: none;
+      transform: translateY(-200%);
+      transition: transform var(--d-1) var(--ease-std);
+    }
+    .skip-link:focus {
+      transform: translateY(0);
+      outline: 2px solid var(--white);
+    }
+
+    /* Logotype */
+    .logotype {
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+      line-height: 1;
+    }
+    .logotype-brand {
+      font-weight: 600;
+      letter-spacing: -0.045em;
+    }
+    .logotype-rule {
+      display: inline-block;
+      width: 1px;
+      height: 0.8em;
+      margin: 0 var(--s-2);
+      background: currentColor;
+      opacity: 0.85;
+    }
+    .logotype-title {
+      font-weight: 400;
+      letter-spacing: -0.01em;
+    }
+    .logotype-year {
+      font-weight: 400;
+      margin-left: 0.35em;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    .logotype--hero {
+      font-size: 20px;
+      color: var(--ink);
+    }
+    @media (max-width: 639px) {
+      .logotype--hero {
+        font-size: clamp(14.5px, 4.3vw, 20px);
+      }
+    }
+    .logotype--band {
+      font-size: 12px;
+      color: var(--white);
+    }
+    .logotype--footer {
+      font-size: 15px;
+      color: var(--ink);
+    }
+
+    /* Header Band */
+    .band {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 40px;
+      background: var(--band);
+      color: var(--white);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+    }
+    .band-inner {
+      width: 100%;
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: 0 var(--outer-margin);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-4);
+      height: 100%;
+    }
+    .band-left {
+      display: flex;
+      align-items: center;
+      gap: var(--s-4);
+      min-width: 0;
+    }
+    .band-folio {
+      font-size: var(--t-micro);
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      line-height: 1.3;
+      color: var(--white);
+      flex-shrink: 0;
+    }
+    .band-running {
+      font-size: var(--t-micro);
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      line-height: 1.3;
+      color: var(--white);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: opacity 160ms var(--ease-std);
+    }
+    .band-running.is-fading {
+      opacity: 0;
+    }
+    .band-logo-wrap {
+      display: none;
+      align-items: center;
+    }
+    @media (min-width: 1280px) {
+      .band-logo-wrap {
+        display: flex;
+      }
+    }
+    .band-right {
+      display: flex;
+      align-items: center;
+      gap: var(--s-4);
+      flex-shrink: 0;
+    }
+    .band :focus-visible {
+      outline: 2px solid var(--white);
+      outline-offset: 2px;
+    }
+
+    /* Pager */
+    .pager-nav {
+      display: flex;
+      align-items: center;
+      gap: var(--s-2);
+    }
+    .pager-label {
+      font-size: var(--t-micro);
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      color: var(--white);
+    }
+    .pager-list {
+      position: relative;
+      display: flex;
+      align-items: center;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      height: 24px;
+    }
+    .pager-circle {
+      position: absolute;
+      top: 2px;
+      left: 0;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--white);
+      z-index: 1;
+      pointer-events: none;
+      transition: transform var(--d-2) var(--ease-std);
+    }
+    .pager-list li {
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 2;
+    }
+    .pager-link {
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: var(--t-micro);
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      color: var(--white);
+      text-decoration: none;
+      transition: color var(--d-2) var(--ease-std);
+    }
+    .pager-link:hover {
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .pager-link[aria-current="true"] {
+      color: var(--band);
+    }
+    .pager-link[aria-current="true"]:hover {
+      text-decoration: none;
+    }
+
+    /* Mobile pager */
+    .pager-mobile {
+      display: none;
+      align-items: center;
+      gap: var(--s-1);
+    }
+    .pager-step, .pager-toggle {
+      background: transparent;
+      border: 0;
+      color: var(--white);
+      font-family: var(--font-sans);
+      font-size: var(--t-micro);
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      min-width: 24px;
+      min-height: 24px;
+      padding: 0 var(--s-1);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .pager-dropdown {
+      position: fixed;
+      top: 40px;
+      left: 0;
+      right: 0;
+      max-height: calc(100dvh - 40px);
+      overflow-y: auto;
+      background: var(--band);
+      border-top: 1px solid var(--band-rule);
+      padding: var(--s-3) var(--outer-margin);
+      z-index: 199;
+    }
+    .pager-dropdown[hidden] {
+      display: none;
+    }
+    .pager-dropdown ol {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-1) var(--s-4);
+    }
+    @media (max-width: 479px) {
+      .pager-dropdown ol {
+        grid-template-columns: 1fr;
+      }
+    }
+    .pager-dropdown a {
+      display: flex;
+      align-items: center;
+      gap: var(--s-2);
+      min-height: 32px;
+      color: var(--white);
+      text-decoration: none;
+      font-size: var(--t-label);
+      font-weight: 500;
+    }
+    .pager-dropdown a[aria-current="true"] {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* Band Control Panel button & separator */
+    .band-sep {
+      width: 1px;
+      height: 16px;
+      background: var(--band-hairline);
+      flex-shrink: 0;
+    }
+    .band-btn {
+      appearance: none;
+      position: relative;
+      height: 28px;
+      padding: 0 var(--s-2);
+      border: 1px solid var(--band-hairline);
+      border-radius: 0;
+      background: transparent;
+      color: var(--white);
+      font-family: var(--font-sans);
+      font-size: var(--t-micro);
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      flex-shrink: 0;
+      white-space: nowrap;
+      transition: background-color var(--d-1) var(--ease-std), color var(--d-1) var(--ease-std), border-color var(--d-1) var(--ease-std);
+    }
+    .band-btn:hover,
+    .band-btn:active,
+    .band-btn[aria-expanded="true"] {
+      background: var(--white);
+      color: var(--band);
+      border-color: var(--white);
+    }
+    @media (pointer: coarse) {
+      .band-btn::after {
+        content: "";
+        position: absolute;
+        inset: -8px;
+      }
+    }
+    .band-btn-glyph {
+      width: 10px;
+      height: 10px;
+      flex-shrink: 0;
+      border: 1px solid currentColor;
+      border-radius: 50%;
+      background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+    }
+    .band-close-x {
+      position: relative;
+      width: 9px;
+      height: 9px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .band-close-x::before,
+    .band-close-x::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 4px;
+      width: 9px;
+      height: 1px;
+      background: currentColor;
+    }
+    .band-close-x::before { transform: rotate(45deg); }
+    .band-close-x::after { transform: rotate(-45deg); }
+
+    @media (min-width: 768px) and (max-width: 1023px) {
+      .band-right {
+        gap: var(--s-3);
+      }
+      .band--hide-label .pager-label {
+        display: none;
+      }
+      .band--hide-folio #bandFolioRight {
+        display: none;
+      }
+    }
+
+    @media (max-width: 767px) {
+      .pager-desktop, .pager-label, #bandFolioRight, .band-sep {
+        display: none;
+      }
+      .pager-mobile {
+        display: flex;
+      }
+      .band-inner {
+        gap: var(--s-2);
+      }
+      .band-left {
+        gap: var(--s-2);
+      }
+      .band-right {
+        gap: var(--s-2);
+      }
+      .band-btn#themePanelBtn {
+        width: 32px;
+        height: 28px;
+        padding: 0;
+        justify-content: center;
+      }
+      .band-btn-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+    }
+    @media (max-width: 399px) {
+      #bandFolioLeft {
+        display: none;
+      }
+    }
+
+    /* Scroll progress line */
+    .scroll-progress {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      background: var(--band-progress);
+      transform-origin: left center;
+      transform: scaleX(0);
+      pointer-events: none;
+    }
+
+    /* Grid overlay (G shortcut) */
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      pointer-events: none;
+      display: none;
+    }
+    .grid-overlay.is-on {
+      display: block;
+    }
+    .grid-overlay-inner {
+      max-width: var(--container-max);
+      margin: 0 auto;
+      height: 100%;
+      padding: 0 var(--outer-margin);
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: var(--gutter);
+    }
+    .grid-overlay-col {
+      border-left: 1px solid var(--grid-line);
+      border-right: 1px solid var(--grid-line);
+      height: 100%;
+    }
+
+    /* Container & Spreads */
+    main {
+      width: 100%;
+    }
+
+    .spread {
+      position: relative;
+      min-height: 100svh;
+      padding-top: var(--s-8);
+      padding-bottom: var(--s-7);
+      border-bottom: 1px solid var(--rule);
+      overflow-x: clip;
+    }
+    #s01 {
+      padding-top: var(--s-7);
+      padding-bottom: var(--s-6);
+    }
+    .spread--compact {
+      min-height: auto;
+    }
+    .spread-container {
+      position: relative;
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: 0 var(--outer-margin);
+    }
+    .spread-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--gutter);
+      row-gap: var(--s-6);
+      align-items: start;
+    }
+
+    /* Centre Spine on desktop spreads */
+    @media (min-width: 1024px) {
+      .spread--spined .spread-grid::before {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: calc(-1 * var(--s-6));
+        bottom: calc(-1 * var(--s-6));
+        width: 1px;
+        background: var(--rule);
+        pointer-events: none;
+      }
+      .page-left {
+        grid-column: 1 / 7;
+        padding-right: var(--s-3);
+      }
+      .page-right {
+        grid-column: 7 / 13;
+        padding-left: var(--s-3);
+      }
+      .page-full {
+        grid-column: 1 / 13;
+      }
+    }
+
+    @media (max-width: 1023px) {
+      .page-left, .page-right, .page-full {
+        grid-column: 1 / 13;
+      }
+      .page-headline-first {
+        order: -1;
+      }
+    }
+
+    /* Typographic hierarchy */
+    .kicker {
+      font-size: var(--t-micro);
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      line-height: 1.3;
+      color: var(--ink-3);
+      margin-bottom: var(--s-3);
+    }
+
+    .headline-display {
+      font-size: var(--t-display);
+      font-weight: 430;
+      line-height: 1.00;
+      letter-spacing: -0.035em;
+      text-wrap: balance;
+      color: var(--ink);
+    }
+
+    .headline-h2 {
+      font-size: var(--t-h2);
+      font-weight: 430;
+      line-height: 1.06;
+      letter-spacing: -0.028em;
+      max-width: 17ch;
+      text-wrap: balance;
+      color: var(--ink);
+    }
+    .headline-h2:focus {
+      outline: none;
+    }
+
+    .line {
+      display: block;
+      overflow: hidden;
+      padding-bottom: 0.09em;
+      margin-bottom: -0.09em;
+    }
+    .line-inner {
+      display: block;
+      transform: translateY(105%);
+      transition: transform var(--d-4) var(--ease-out);
+    }
+    .is-in .line-inner {
+      transform: translateY(0);
+    }
+    .line:nth-child(2) .line-inner {
+      transition-delay: 80ms;
+    }
+    .line:nth-child(3) .line-inner {
+      transition-delay: 160ms;
+    }
+
+    .rule-strong {
+      border: 0;
+      border-top: 1px solid var(--ink);
+      margin: var(--s-5) 0;
+      width: 100%;
+    }
+    .rule-light {
+      border: 0;
+      border-top: 1px solid var(--rule);
+      margin: var(--s-4) 0;
+      width: 100%;
+    }
+
+    .lede {
+      font-size: var(--t-lede);
+      font-weight: 400;
+      line-height: 1.40;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      max-width: 44ch;
+      text-wrap: pretty;
+    }
+
+    .body-cols {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s-4);
+      font-size: var(--t-body);
+      line-height: 1.55;
+      color: var(--ink-2);
+      hyphens: manual;
+      text-wrap: pretty;
+    }
+    .body-cols p {
+      max-width: 42ch;
+      margin-bottom: var(--s-3);
+    }
+    .body-cols p:last-child {
+      margin-bottom: 0;
+    }
+    @media (max-width: 767px) {
+      .body-cols {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .body-single {
+      font-size: var(--t-body);
+      line-height: 1.55;
+      color: var(--ink-2);
+      max-width: 42ch;
+      text-wrap: pretty;
+    }
+
+    .h3-sub {
+      font-size: var(--t-h3);
+      font-weight: 500;
+      line-height: 1.20;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+
+    .micro-upper {
+      font-size: var(--t-micro);
+      font-weight: 500;
+      line-height: 1.30;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-3);
+    }
+
+    .mono-meta {
+      font-family: var(--font-mono);
+      font-size: var(--t-micro);
+      font-weight: 400;
+      line-height: 1.35;
+      color: var(--ink-3);
+    }
+
+    /* Controls: Segmented control & chips */
+    .seg-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      padding-top: 1px;
+      padding-left: 1px;
+    }
+    .seg-btn {
+      appearance: none;
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--ink);
+      margin: -1px 0 0 -1px;
+      height: 32px;
+      padding: 0 var(--s-3);
+      font-family: var(--font-sans);
+      font-size: var(--t-label);
+      font-weight: 500;
+      line-height: 1;
+      border-radius: 0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--s-1);
+      transition: background-color var(--d-1) var(--ease-std), color var(--d-1) var(--ease-std);
+    }
+    .seg-btn:hover {
+      background: var(--paper-raised);
+    }
+    .seg-btn[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--paper);
+      position: relative;
+      z-index: 1;
+    }
+    .seg-btn[aria-pressed="true"] .legend-swatch--ink {
+      outline: 1px solid var(--paper);
+    }
+    .seg-btn[aria-pressed="true"] .legend-swatch--hollow {
+      border-color: var(--paper) !important;
+    }
+    @media (pointer: coarse) {
+      .seg-btn {
+        min-height: 44px;
+      }
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-3);
+      margin-bottom: var(--s-4);
+    }
+
+    /* Figure Caption Block */
+    .fig-caption {
+      margin-top: var(--s-4);
+      padding-top: var(--s-3);
+      border-top: 1px solid var(--rule);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--s-3);
+    }
+    .fig-meta {
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-1);
+      max-width: 58ch;
+    }
+    .fig-text {
+      font-size: var(--t-label);
+      font-weight: 500;
+      line-height: 1.35;
+      color: var(--ink-2);
+    }
+    .fig-table-btn {
+      appearance: none;
+      background: transparent;
+      border: 1px solid var(--ink);
+      color: var(--ink);
+      height: 32px;
+      padding: 0 var(--s-3);
+      font-family: var(--font-sans);
+      font-size: var(--t-label);
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      border-radius: 0;
+    }
+    .fig-table-btn:hover {
+      background: var(--paper-raised);
+    }
+    .fig-table-wrap {
+      margin-top: var(--s-3);
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
+    }
+    .fig-table-wrap[hidden] {
+      display: none;
+    }
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
+    }
+    @media (max-width: 639px) {
+      .data-table thead th,
+      .data-table tbody td,
+      .data-table tfoot td {
+        padding: var(--s-2) var(--s-2);
+      }
+    }
+
+    /* Tables (shared across figure tables, §4.2 and §4.10) */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--t-label);
+      line-height: 1.35;
+      color: var(--ink);
+    }
+    .data-table thead th {
+      background: var(--paper-raised);
+      border-top: 1px solid var(--ink);
+      border-bottom: 1px solid var(--ink);
+      text-align: left;
+      padding: var(--s-2) var(--s-3);
+      font-size: var(--t-micro);
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      color: var(--ink-2);
+      white-space: nowrap;
+    }
+    .data-table thead th.is-num {
+      text-align: right;
+    }
+    .data-table tbody td,
+    .data-table tfoot td {
+      padding: var(--s-2) var(--s-3);
+      border-bottom: 1px solid var(--rule);
+      vertical-align: middle;
+    }
+    .data-table tbody tr:hover,
+    .data-table tbody tr:focus-within {
+      background: var(--paper-raised);
+    }
+    .data-table tfoot td {
+      border-top: 1px solid var(--ink);
+      border-bottom: 1px solid var(--ink);
+      font-weight: 500;
+    }
+    .data-table td.is-num {
+      text-align: right;
+      font-variant-numeric: lining-nums tabular-nums;
+      white-space: nowrap;
+    }
+    .sort-btn {
+      appearance: none;
+      background: transparent;
+      border: 0;
+      padding: var(--s-1) 0;
+      margin: 0;
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--s-1);
+      min-height: 24px;
+    }
+    .sort-btn:hover {
+      color: var(--ink);
+    }
+    .inline-bar-cell {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: var(--s-2);
+      width: 100%;
+    }
+    .inline-bar-track {
+      width: 56px;
+      height: 4px;
+      background: var(--neutral-data);
+      flex-shrink: 0;
+      position: relative;
+    }
+    .inline-bar-fill {
+      height: 4px;
+      background: var(--violet);
+      display: block;
+    }
+
+    /* Tooltip */
+    #tt {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 500;
+      background: var(--paper-raised);
+      border: 1px solid var(--ink);
+      border-radius: 0;
+      padding: var(--s-2) var(--s-3);
+      max-width: 240px;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate3d(0, 4px, 0);
+      transition: opacity var(--d-1) var(--ease-std), transform var(--d-1) var(--ease-std);
+    }
+    #tt.is-visible {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+    #tt[hidden] {
+      display: none;
+    }
+    .tt-cat {
+      font-size: var(--t-micro);
+      font-weight: 500;
+      color: var(--ink-3);
+      margin-bottom: 2px;
+    }
+    .tt-val {
+      font-size: 20px;
+      font-weight: 500;
+      line-height: 1.15;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+    .tt-sub {
+      font-size: var(--t-label);
+      font-weight: 400;
+      line-height: 1.3;
+      color: var(--ink-2);
+    }
+
+    /* §4.1 Hero */
+    .hero-masthead {
+      grid-column: 1 / 13;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--s-3);
+      padding-bottom: var(--s-3);
+      border-bottom: 1px solid var(--rule);
+    }
+    .hero-left {
+      grid-column: 1 / 7;
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-4);
+    }
+    .hero-right {
+      grid-column: 7 / 13;
+      display: flex;
+      flex-direction: column;
+    }
+    @media (max-width: 1023px) {
+      .hero-left, .hero-right {
+        grid-column: 1 / 13;
+      }
+    }
+    .hero-kpi-strip {
+      grid-column: 1 / 13;
+      border-top: 1px solid var(--ink);
+      border-bottom: 1px solid var(--rule);
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin-top: var(--s-4);
+    }
+    .kpi-cell {
+      padding: var(--s-4) var(--s-4) var(--s-4) 0;
+      border-right: 1px solid var(--rule);
+      padding-left: var(--s-4);
+    }
+    .kpi-cell:first-child {
+      padding-left: 0;
+    }
+    .kpi-cell:last-child {
+      border-right: 0;
+    }
+    .kpi-num {
+      font-size: var(--t-kpi);
+      font-weight: 400;
+      line-height: 1.00;
+      letter-spacing: -0.035em;
+      color: var(--ink);
+      display: block;
+      margin-bottom: var(--s-2);
+    }
+    .kpi-cap {
+      font-size: var(--t-label);
+      font-weight: 500;
+      line-height: 1.35;
+      color: var(--ink-2);
+      max-width: 24ch;
+    }
+    .kpi-delta {
+      display: block;
+      margin-top: var(--s-1);
+      font-size: var(--t-label);
+      font-weight: 500;
+      color: var(--violet-ink);
+    }
+    @media (max-width: 767px) {
+      .hero-kpi-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .kpi-cell {
+        padding: var(--s-3);
+        border-bottom: 1px solid var(--rule);
+      }
+      .kpi-cell:nth-child(odd) {
+        padding-left: 0;
+      }
+      .kpi-cell:nth-child(even) {
+        border-right: 0;
+      }
+      .kpi-cell:nth-last-child(-n+2) {
+        border-bottom: 0;
+      }
+    }
+    .scroll-cue {
+      grid-column: 1 / 13;
+      font-size: var(--t-micro);
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      color: var(--ink-3);
+      margin-top: var(--s-2);
+    }
+
+    /* Hero unit chart */
+    .matrix-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+    .matrix-sq {
+      opacity: 0;
+      transition: transform var(--d-3) var(--ease-in-out), fill var(--d-2) var(--ease-std), opacity var(--d-2) var(--ease-out);
+    }
+    .matrix-svg.is-revealed .matrix-sq {
+      opacity: 1;
+    }
+    .matrix-group-hit {
+      cursor: pointer;
+    }
+    .matrix-group-hit:focus-visible .matrix-group-ring {
+      stroke: var(--violet-ink);
+      stroke-width: 2;
+    }
+
+    /* §4.4 & §4.10 Signature Rotated-Numeral Bars */
+    .spread-04-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--s-6);
+      min-height: 100%;
+    }
+    .limits-lead-stat {
+      padding-bottom: var(--s-5);
+      border-bottom: 1px solid var(--rule);
+    }
+    .limits-lead-num {
+      font-size: var(--t-kpi);
+      font-weight: 400;
+      line-height: 1.00;
+      letter-spacing: -0.035em;
+      color: var(--ink);
+      display: block;
+      margin: var(--s-2) 0;
+    }
+    .evidence-summary-strip {
+      margin-top: var(--s-6);
+      padding-top: var(--s-5);
+      border-top: 1px solid var(--rule);
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--s-4);
+    }
+    @media (max-width: 639px) {
+      .evidence-summary-strip {
+        grid-template-columns: 1fr;
+      }
+    }
+    .rot-bars-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+    .rot-bars-stage {
+      position: relative;
+      height: clamp(320px, 50svh, 460px);
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0;
+      align-items: end;
+      border-bottom: 1.5px solid var(--ink);
+    }
+    .rot-bars-stage--outlook {
+      height: clamp(230px, 38svh, 330px);
+      margin-top: var(--s-6);
+    }
+    .rot-bars-stage--outlook .rot-num-text {
+      font-size: clamp(60px, 8.2vw, 148px);
+    }
+    @media (max-width: 767px) {
+      .rot-bars-stage--outlook .rot-num-text {
+        font-size: clamp(56px, 20vw, 96px);
+      }
+    }
+    .rot-bar-btn {
+      appearance: none;
+      background: transparent;
+      border: 0;
+      padding: 0;
+      margin: 0;
+      height: 100%;
+      position: relative;
+      cursor: pointer;
+      display: block;
+      text-align: left;
+    }
+    .rot-bar-btn:focus-visible {
+      outline: 2px solid var(--violet-ink);
+      outline-offset: -2px;
+    }
+    .rot-bar-fill {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 100%;
+      transform-origin: bottom center;
+      transform: scaleY(0);
+      transition: transform var(--d-3) var(--ease-in-out);
+    }
+    .rot-bar-clip {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+      clip-path: inset(calc((1 - var(--bar-ratio, 0)) * 100%) 0 0 0);
+      transition: clip-path var(--d-3) var(--ease-in-out);
+    }
+    .rot-num-anchor {
+      position: absolute;
+      left: 4px;
+      bottom: 8px;
+      width: 0;
+      height: 0;
+      overflow: visible;
+      pointer-events: none;
+      z-index: 3;
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity var(--d-4) var(--ease-out), transform var(--d-4) var(--ease-out);
+    }
+    .is-in .rot-num-anchor {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .rot-num-text {
+      display: inline-block;
+      font-size: var(--t-numeral);
+      font-weight: 400;
+      line-height: 0.78;
+      letter-spacing: -0.045em;
+      color: var(--ink);
+      white-space: nowrap;
+      font-feature-settings: "ss01" 0;
+      font-variant-numeric: lining-nums tabular-nums;
+      transform-origin: 0 0;
+      transform: rotate(-90deg);
+    }
+    .rot-num-text.is-exiting {
+      opacity: 0;
+      transform: rotate(-90deg) translateX(36px);
+      transition: opacity var(--d-2) var(--ease-in-out), transform var(--d-3) var(--ease-in-out);
+    }
+    .rot-num-text.is-entering {
+      opacity: 0;
+      transform: rotate(-90deg) translateX(-36px);
+    }
+    .rot-num-text.is-active {
+      opacity: 1;
+      transform: rotate(-90deg) translateX(0);
+      transition: opacity var(--d-3) var(--ease-out), transform var(--d-3) var(--ease-out);
+    }
+    .rot-bars-labels {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0;
+      padding-top: var(--s-2);
+    }
+    .rot-bar-label {
+      font-size: var(--t-label);
+      font-weight: 500;
+      line-height: 1.35;
+      color: var(--ink);
+      padding-right: var(--s-2);
+    }
+
+    /* §4.5 Timeline */
+    .timeline-detail {
+      margin-top: var(--s-6);
+      padding-top: var(--s-4);
+      border-top: 1px solid var(--ink);
+    }
+    .timeline-detail-date {
+      font-family: var(--font-mono);
+      font-size: var(--t-micro);
+      color: var(--violet-ink);
+      margin-bottom: var(--s-1);
+    }
+    .timeline-detail-title {
+      font-size: var(--t-h3);
+      font-weight: 500;
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      margin-bottom: var(--s-2);
+    }
+    .timeline-detail-body {
+      font-size: var(--t-body);
+      line-height: 1.5;
+      color: var(--ink-2);
+      margin-bottom: var(--s-2);
+      max-width: 42ch;
+    }
+    .timeline-detail-why {
+      font-size: var(--t-label);
+      line-height: 1.45;
+      color: var(--ink);
+      max-width: 46ch;
+    }
+    .timeline-axis-wrap {
+      position: relative;
+      margin-top: var(--s-3);
+    }
+    .tl-mobile-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      margin-top: var(--s-2);
+      border-top: 1px solid var(--rule);
+    }
+    .tl-mobile-btn {
+      appearance: none;
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid var(--rule);
+      border-radius: 0;
+      padding: var(--s-2) var(--s-1);
+      display: grid;
+      grid-template-columns: 12px 66px 1fr;
+      align-items: center;
+      gap: var(--s-2);
+      text-align: left;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      color: var(--ink-2);
+      min-height: 40px;
+    }
+    .tl-mobile-btn[aria-pressed="true"] {
+      color: var(--ink);
+      background: var(--paper-raised);
+    }
+    .tl-mobile-sq {
+      width: 10px;
+      height: 10px;
+      background: var(--ink);
+      display: block;
+    }
+    .tl-mobile-btn[aria-pressed="true"] .tl-mobile-sq {
+      background: var(--vermilion);
+    }
+    .tl-mobile-date {
+      font-family: var(--font-mono);
+      font-size: var(--t-micro);
+      color: var(--ink-3);
+    }
+    .tl-mobile-btn[aria-pressed="true"] .tl-mobile-date {
+      color: var(--violet-ink);
+    }
+    .tl-mobile-title {
+      font-size: var(--t-label);
+      font-weight: 500;
+      line-height: 1.3;
+      color: inherit;
+    }
+
+    /* §4.6 Sticky Scrollytelling */
+    .scrolly-steps {
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-4);
+      margin-top: var(--s-4);
+    }
+    .scrolly-step:first-child {
+      border-top-color: transparent;
+    }
+    .scrolly-step:first-child.is-active {
+      border-top-color: var(--ink);
+    }
+    .scrolly-step {
+      appearance: none;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid var(--rule);
+      padding: var(--s-4) 0;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-2);
+      color: var(--ink-3);
+      transition: color var(--d-2) var(--ease-std), border-color var(--d-2) var(--ease-std);
+    }
+    .scrolly-step.is-active {
+      color: var(--ink);
+      border-top-color: var(--ink);
+    }
+    .scrolly-step-title {
+      font-size: var(--t-h3);
+      font-weight: 500;
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+      color: inherit;
+    }
+    .scrolly-step-body {
+      font-size: var(--t-body);
+      line-height: 1.55;
+      color: inherit;
+      max-width: 42ch;
+    }
+    @media (min-width: 1024px) {
+      .scrolly-step {
+        min-height: 44svh;
+        justify-content: flex-start;
+        padding-top: var(--s-5);
+      }
+      .scrolly-sticky {
+        position: sticky;
+        top: 72px;
+      }
+    }
+    @media (min-width: 768px) and (max-width: 1023px) and (min-height: 700px) {
+      .scrolly-grid-mid {
+        display: grid;
+        grid-template-columns: 5fr 7fr;
+        gap: var(--gutter);
+        align-items: start;
+      }
+      .scrolly-step {
+        min-height: 55svh;
+        justify-content: center;
+      }
+      .scrolly-sticky {
+        position: sticky;
+        top: 72px;
+      }
+    }
+    .scrolly-mobile-tabs {
+      display: none;
+      margin-bottom: var(--s-4);
+    }
+    @media (max-width: 767px), ((min-width: 768px) and (max-width: 1023px) and (max-height: 699px)) {
+      .scrolly-mobile-tabs {
+        display: block;
+      }
+      .scrolly-step {
+        display: none;
+      }
+      .scrolly-step.is-active {
+        display: flex;
+        min-height: auto;
+      }
+    }
+    .legend-chip {
+      appearance: none;
+      background: transparent;
+      border: 1px solid var(--ink);
+      padding: 0 var(--s-2);
+      height: 28px;
+      font-family: var(--font-sans);
+      font-size: var(--t-micro);
+      font-weight: 500;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      border-radius: 0;
+    }
+    .legend-chip[aria-pressed="false"] {
+      opacity: 0.45;
+      border-color: var(--ink-3);
+    }
+    .legend-swatch {
+      width: 10px;
+      height: 10px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    /* §4.7 Heatmap */
+    .heatmap-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
+    }
+    .heatmap-table {
+      width: 100%;
+      min-width: 680px;
+      border-collapse: separate;
+      border-spacing: 2px;
+    }
+    .heatmap-table th {
+      font-size: var(--t-micro);
+      font-weight: 500;
+      color: var(--ink-2);
+      text-align: center;
+      padding: var(--s-2) var(--s-1);
+      vertical-align: bottom;
+    }
+    .heatmap-table th.hm-sector-col {
+      text-align: left;
+      width: 240px;
+      padding-left: 0;
+    }
+    .heatmap-table th.hm-global-col,
+    .heatmap-table td.hm-global-col {
+      border-left: 1px solid var(--ink);
+      padding-left: 10px;
+    }
+    .hm-row-label {
+      font-size: var(--t-label);
+      font-weight: 500;
+      color: var(--ink);
+      text-align: left;
+      padding: var(--s-1) var(--s-3) var(--s-1) 0;
+      white-space: nowrap;
+      background: var(--paper);
+    }
+    .hm-mobile-cue {
+      display: none;
+      margin-top: var(--s-2);
+    }
+    @media (max-width: 767px) {
+      .heatmap-table {
+        min-width: 540px;
+      }
+      .heatmap-table th.hm-sector-col {
+        position: sticky;
+        left: 0;
+        z-index: 3;
+        background: var(--paper);
+      }
+      .hm-row-label {
+        position: sticky;
+        left: 0;
+        z-index: 2;
+      }
+      .heatmap-table th.hm-sector-col,
+      .hm-row-label {
+        width: 136px;
+        min-width: 132px;
+        max-width: 145px;
+        white-space: normal;
+        font-size: 12px;
+        line-height: 1.25;
+        padding-right: var(--s-2);
+        box-shadow: 1px 0 0 var(--rule);
+      }
+      .hm-mobile-cue {
+        display: block;
+      }
+    }
+    .hm-cell-btn {
+      width: 100%;
+      min-height: 40px;
+      border: 0;
+      font-family: var(--font-sans);
+      font-size: var(--t-label);
+      font-weight: 500;
+      font-variant-numeric: lining-nums tabular-nums;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 0;
+      transition: opacity var(--d-1) var(--ease-std);
+    }
+    .hm-cell-btn.is-dim {
+      opacity: 0.35;
+    }
+    .hm-cell-btn.is-below {
+      background: var(--neutral-data) !important;
+      color: var(--ink) !important;
+    }
+    .hm-ramp {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--s-2);
+      margin-top: var(--s-3);
+    }
+    .hm-ramp-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: var(--t-micro);
+      color: var(--ink-2);
+    }
+    .hm-ramp-box {
+      width: 16px;
+      height: 12px;
+      display: inline-block;
+    }
+
+    /* Sliders & inputs */
+    .range-control {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--s-2);
+      font-size: var(--t-label);
+      font-weight: 500;
+      color: var(--ink);
+    }
+    .range-control input[type="range"] {
+      accent-color: var(--violet-ink);
+      width: 140px;
+      cursor: pointer;
+    }
+    .text-input {
+      height: 32px;
+      padding: 0 var(--s-3);
+      border: 1px solid var(--ink);
+      background: var(--paper-raised);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: var(--t-label);
+      border-radius: 0;
+      min-width: 210px;
+    }
+    @media (max-width: 639px) {
+      .text-input {
+        width: 100%;
+        min-width: 0;
+      }
+    }
+    .check-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: var(--t-label);
+      font-weight: 500;
+      color: var(--ink);
+      cursor: pointer;
+      min-height: 32px;
+    }
+    .check-control input {
+      accent-color: var(--violet-ink);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    /* §4.8 Waffle + Rotated stat */
+    .waffle-stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--s-5);
+      align-items: end;
+      margin-top: var(--s-3);
+    }
+    @media (max-width: 540px) {
+      .waffle-stage {
+        grid-template-columns: 1fr;
+      }
+      .waffle-rot-frame {
+        height: clamp(120px, 32vw, 160px);
+      }
+    }
+    .waffle-stat-box {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--s-2);
+      min-width: 140px;
+    }
+    .waffle-rot-frame {
+      position: relative;
+      height: clamp(190px, 26vw, 270px);
+      width: 100%;
+    }
+    .waffle-rot-frame .rot-num-anchor {
+      left: 0;
+      bottom: 8px;
+      width: 0;
+      height: 0;
+      overflow: visible;
+      opacity: 1;
+      transform: none;
+    }
+
+    /* §4.10 Market table sticky wrapper */
+    .market-table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-x: contain;
+      max-height: 72vh;
+      overflow-y: auto;
+      border-bottom: 1px solid var(--rule);
+    }
+    .market-table-scroll thead th {
+      position: sticky;
+      top: 0;
+      z-index: 3;
+    }
+    @media (max-width: 767px) {
+      .market-table-scroll tbody td:first-child,
+      .market-table-scroll thead th:first-child {
+        position: sticky;
+        left: 0;
+        z-index: 2;
+        background: var(--paper);
+        max-width: 134px;
+        white-space: normal;
+        line-height: 1.25;
+        box-shadow: 1px 0 0 var(--rule);
+      }
+      .market-table-scroll tbody tr:hover td:first-child,
+      .market-table-scroll tbody tr:focus-within td:first-child {
+        background: var(--paper-raised);
+      }
+      .market-table-scroll thead th:first-child {
+        z-index: 4;
+        background: var(--paper-raised);
+      }
+    }
+    .empty-state {
+      padding: var(--s-6) var(--s-4);
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-3);
+      font-size: var(--t-body);
+      color: var(--ink-2);
+    }
+
+    /* Footer / Colophon */
+    .colophon {
+      padding: var(--s-8) 0 var(--s-9);
+    }
+    .colophon-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--s-5);
+      padding-top: var(--s-6);
+      border-top: 1px solid var(--ink);
+    }
+    @media (max-width: 1023px) {
+      .colophon-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 639px) {
+      .colophon-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .colophon-col {
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-2);
+      font-size: var(--t-label);
+      line-height: 1.45;
+      color: var(--ink-2);
+    }
+    .colophon-bottom {
+      margin-top: var(--s-6);
+      padding-top: var(--s-4);
+      border-top: 1px solid var(--rule);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-3);
+    }
+    .back-top {
+      font-size: var(--t-label);
+      font-weight: 500;
+      color: var(--violet-ink);
+      text-decoration: none;
+    }
+    .back-top:hover {
+      text-decoration: underline;
+    }
+
+    /* Generic SVG text styling */
+    svg text {
+      font-family: var(--font-sans);
+      fill: var(--ink);
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    svg text.svg-micro {
+      font-size: 11px;
+      font-weight: 500;
+      fill: var(--ink-3);
+    }
+    svg text.svg-label {
+      font-size: 13px;
+      font-weight: 500;
+      fill: var(--ink);
+    }
+
+    /* Theme Sidebar (<dialog id="themePanel">) */
+    dialog.theme-panel {
+      position: fixed;
+      inset: 0 0 0 auto;
+      width: 400px;
+      max-width: 100vw;
+      height: 100dvh;
+      max-height: none;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-left: 1px solid var(--ink);
+      border-radius: 0;
+      background: var(--paper-raised);
+      color: var(--ink);
+      overflow: hidden;
+      transform: translateX(100%);
+      transition: transform 220ms var(--ease-in-out);
+    }
+    dialog.theme-panel.is-open {
+      transform: translateX(0);
+      transition-duration: 320ms;
+      transition-timing-function: var(--ease-out);
+    }
+    dialog.theme-panel::backdrop {
+      background: var(--scrim);
+      opacity: 0;
+      transition: opacity 220ms var(--ease-in-out);
+    }
+    dialog.theme-panel.is-open::backdrop {
+      opacity: 1;
+      transition-duration: 320ms;
+      transition-timing-function: var(--ease-out);
+    }
+    @media (min-width: 1024px) and (max-width: 1279px) {
+      dialog.theme-panel { width: 380px; }
+    }
+    @media (min-width: 768px) and (max-width: 1023px) {
+      dialog.theme-panel { width: 360px; }
+    }
+    @media (max-width: 767px) {
+      dialog.theme-panel {
+        width: 100vw;
+        border-left: 0;
+      }
+    }
+    .theme-panel-inner {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+    }
+    .theme-panel-band {
+      height: 40px;
+      flex-shrink: 0;
+      background: var(--band);
+      color: var(--white);
+      padding: 0 var(--s-4);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-3);
+    }
+    .theme-panel-band :focus-visible {
+      outline: 2px solid var(--white);
+      outline-offset: 2px;
+    }
+    .theme-panel-band-left {
+      display: flex;
+      align-items: center;
+      gap: var(--s-3);
+      min-width: 0;
+    }
+    .theme-panel-band-left h2 {
+      font-size: var(--t-micro);
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      line-height: 1.3;
+      color: var(--white);
+    }
+    .theme-panel-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: var(--s-4);
+    }
+    .theme-panel-lede {
+      font-size: var(--t-label);
+      line-height: 1.45;
+      color: var(--ink-2);
+      margin-top: var(--s-1);
+      margin-bottom: var(--s-4);
+    }
+    .theme-list {
+      border: 0;
+      padding: 0;
+      margin: 0;
+      border-top: 1px solid var(--rule);
+    }
+    .theme-opt {
+      display: block;
+      position: relative;
+      margin: 0;
+      border-bottom: 1px solid var(--rule);
+    }
+    .theme-radio {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .theme-opt-body {
+      display: grid;
+      grid-template-columns: 88px 1fr 16px;
+      gap: var(--s-3);
+      align-items: center;
+      padding: var(--s-3) var(--s-1);
+      cursor: pointer;
+    }
+    .theme-opt:hover .theme-opt-name {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .theme-radio:focus-visible + .theme-opt-body {
+      outline: 2px solid var(--violet-ink);
+      outline-offset: 4px;
+    }
+    .theme-opt-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .theme-opt-name {
+      font-size: var(--t-body);
+      font-weight: 500;
+      line-height: 1.3;
+      color: var(--ink);
+    }
+    .theme-opt-desc {
+      font-size: var(--t-label);
+      line-height: 1.4;
+      color: var(--ink-2);
+    }
+    .theme-opt-mark {
+      width: 10px;
+      height: 10px;
+      border: 1px solid var(--ink-3);
+      background: transparent;
+      justify-self: end;
+    }
+    .theme-radio:checked + .theme-opt-body .theme-opt-mark {
+      border-color: var(--ink);
+      background: var(--ink);
+    }
+    .theme-radio:checked + .theme-opt-body .theme-opt-name {
+      font-weight: 600;
+    }
+    .theme-radio:checked + .theme-opt-body .theme-swatch {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
+
+    /* CSS-drawn 88x60 theme swatch card */
+    .theme-swatch {
+      width: 88px;
+      height: 60px;
+      display: grid;
+      grid-template-rows: 10px 1fr 8px;
+      background: var(--paper);
+      border: 1px solid var(--ink);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .sw-band {
+      background: var(--band);
+      display: flex;
+      align-items: center;
+      padding: 0 5px;
+    }
+    .sw-band::before {
+      content: "";
+      width: 30%;
+      height: 2px;
+      background: var(--white);
+      display: block;
+    }
+    .sw-mid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      padding: 6px 6px 0;
+      gap: 6px;
+    }
+    .sw-line {
+      align-self: start;
+      margin-top: 2px;
+      width: 75%;
+      height: 3px;
+      background: var(--ink);
+    }
+    .sw-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 100%;
+    }
+    .sw-bars i {
+      display: block;
+      width: 8px;
+      font-style: normal;
+    }
+    .sw-bars i:nth-child(1) { height: 70%; background: var(--violet); }
+    .sw-bars i:nth-child(2) { height: 48%; background: var(--vermilion); }
+    .sw-bars i:nth-child(3) { height: 30%; background: var(--magenta); }
+    .sw-ramp {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      height: 8px;
+    }
+    .sw-ramp i { display: block; font-style: normal; }
+    .sw-ramp i:nth-child(1) { background: var(--violet-100); }
+    .sw-ramp i:nth-child(2) { background: var(--violet-200); }
+    .sw-ramp i:nth-child(3) { background: var(--violet-300); }
+    .sw-ramp i:nth-child(4) { background: var(--violet-400); }
+    .sw-ramp i:nth-child(5) { background: var(--violet-500); }
+    .sw-ramp i:nth-child(6) { background: var(--violet-600); }
+
+    .theme-panel-footer {
+      flex-shrink: 0;
+      border-top: 1px solid var(--ink);
+      padding: var(--s-3) var(--s-4);
+      background: var(--paper-raised);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-3);
+    }
+    .seg-btn[disabled] {
+      opacity: 0.45;
+      cursor: not-allowed;
+      border-color: var(--ink-3);
+      color: var(--ink-3);
+    }
+    .seg-btn[disabled]:hover {
+      background: transparent;
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      ::view-transition-old(root),
+      ::view-transition-new(root) {
+        animation-duration: 0ms !important;
+      }
+      dialog.theme-panel,
+      dialog.theme-panel::backdrop {
+        transform: none !important;
+        transition-property: opacity !important;
+        transition-duration: var(--d-1) !important;
+      }
+      dialog.theme-panel:not(.is-open) {
+        opacity: 0;
+      }
+      dialog.theme-panel.is-open {
+        opacity: 1;
+      }
+      .line-inner {
+        transform: translateY(0) !important;
+        transition: none !important;
+      }
+      .rot-bar-fill,
+      .rot-num-anchor,
+      .rot-num-text,
+      .matrix-sq,
+      .pager-circle,
+      .band-running {
+        transition-duration: 120ms !important;
+      }
+      .rot-num-anchor {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      .matrix-sq {
+        opacity: 1 !important;
+      }
+      .rot-bar-fill {
+        transition: transform 120ms linear !important;
+      }
+    }
+
+    /* 12-column monthly heatmap & expandable DRE ledger extensions */
+    .heatmap-table--12 th,
+    .heatmap-table--12 td {
+      padding: 6px 4px;
+      font-size: 12px;
+    }
+    .heatmap-table--12 th:first-child,
+    .heatmap-table--12 td:first-child {
+      min-width: 196px;
+      padding: 8px 10px 8px 0;
+      font-size: 13px;
+    }
+    .heatmap-table--12 .hm-cell-btn {
+      padding: 7px 3px;
+      font-size: 11.5px;
+      min-width: 48px;
+    }
+    .heatmap-table--12 td:last-child {
+      border-left: 1px solid var(--rule);
+    }
+
+    .ledger-row {
+      cursor: pointer;
+      transition: background var(--d-1) var(--ease-std);
+    }
+    .ledger-row.is-subtotal {
+      background: color-mix(in srgb, var(--paper-raised) 70%, transparent);
+    }
+    .ledger-row.is-subtotal td:first-child {
+      font-weight: 600;
+    }
+    .ledger-row.is-expanded td {
+      border-bottom-color: transparent;
+      background: var(--paper-raised);
+    }
+    .ledger-detail-row td {
+      padding: 0 12px 16px 12px;
+      background: var(--paper-raised);
+      border-bottom: 1px solid var(--ink);
+    }
+    .ledger-month-strip {
+      display: grid;
+      grid-template-columns: repeat(11, minmax(68px, 1fr));
+      gap: 6px;
+      overflow-x: auto;
+      padding-top: 8px;
+      border-top: 1px dashed var(--rule);
+    }
+    .ledger-month-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 6px 8px;
+      background: var(--paper);
+      border: 1px solid var(--rule);
+      font-size: 11.5px;
+    }
+
+    /* Section 11 — ADR Contabilidade Audit Spread */
+    .audit-meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-3);
+      padding: var(--s-3) 0;
+      margin-bottom: var(--s-4);
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+    }
+    .audit-callout {
+      padding: var(--s-4);
+      background: var(--paper-raised);
+      border: 1px solid var(--rule);
+      border-left: 3px solid var(--vermilion);
+      margin-top: var(--s-4);
+    }
+    .audit-callout p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--ink-2);
+    }
+    .audit-callout strong {
+      color: var(--ink);
+    }
+    .audit-findings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+      gap: var(--s-4);
+      margin-top: var(--s-4);
+    }
+    .audit-card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-2);
+      padding: var(--s-4);
+      background: var(--paper-raised);
+      border: 1px solid var(--rule);
+      border-left: 3px solid var(--violet);
+    }
+    .audit-card.is-pending {
+      border-color: var(--vermilion);
+      border-left-width: 4px;
+    }
+    .audit-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--s-2);
+      flex-wrap: wrap;
+    }
+    .audit-card-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--s-2);
+    }
+    .audit-code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      padding: 2px 6px;
+      border: 1px solid var(--rule);
+      background: var(--paper);
+    }
+    .audit-status {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.02em;
+      font-weight: 500;
+    }
+    .audit-status.is-done {
+      color: var(--violet-ink);
+    }
+    .audit-status.is-pending {
+      color: var(--vermilion-ink);
+      font-weight: 600;
+    }
+    .audit-card-title {
+      font-size: 16px;
+      line-height: 1.3;
+      font-weight: 600;
+      margin: 2px 0 0 0;
+      color: var(--ink);
+    }
+    .audit-card-impact {
+      margin: 0;
+      color: var(--ink);
+    }
+    .audit-card-body {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--ink-2);
+    }
+    .audit-card-res {
+      margin: 4px 0 0 0;
+      padding-top: var(--s-2);
+      border-top: 1px dashed var(--rule);
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--ink-2);
+    }
+    .audit-card-res strong {
+      color: var(--ink);
+    }
+    .audit-steps-list {
+      list-style: none;
+      margin: var(--s-4) 0 0 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+      gap: var(--s-3);
+    }
+    .audit-step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--s-3);
+      padding: var(--s-3);
+      background: var(--paper-raised);
+      border: 1px solid var(--rule);
+    }
+    .audit-step-item.is-pending {
+      border-left: 3px solid var(--vermilion);
+    }
+    .audit-step-item.is-done {
+      border-left: 3px solid var(--violet);
+    }
+    .audit-step-mark {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--violet-ink);
+      flex: 0 0 auto;
+    }
+    .audit-step-item.is-pending .audit-step-mark {
+      color: var(--vermilion-ink);
+    }
+    .audit-step-text {
+      display: block;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+    .audit-step-note {
+      display: block;
+      margin-top: 4px;
+      color: var(--ink-3);
+    }
+    .audit-step-item.is-pending .audit-step-note {
+      color: var(--vermilion-ink);
+    }
+
+    /* =========================================================================
+       EDITORIAL OPENING COVER — ASYMMETRIC 62/38 SWISS MONOGRAPH JACKET
+       ========================================================================= */
+    html.has-cover,
+    html.has-cover body {
+      overflow: hidden;
+    }
+
+    html.has-cover #main,
+    html.has-cover .band {
+      transform: scale(0.968);
+      opacity: 0.15;
+      pointer-events: none;
+    }
+
+    #main,
+    .band {
+      transition: transform 820ms var(--ease-out), opacity 680ms var(--ease-out);
+      transform-origin: center top;
+    }
+
+    .cover-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 950;
+      display: grid;
+      grid-template-columns: 62fr 38fr;
+      overflow: hidden;
+      isolation: isolate;
+    }
+    .cover-screen[hidden] {
+      display: none;
+    }
+
+    /* Physical left (62% full-bleed band poster) & right (38% paper index) leaves */
+    .cover-panel {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 100dvh;
+      max-height: 100dvh;
+      overflow-y: auto;
+      will-change: transform;
+      transition: transform 860ms var(--ease-in-out);
+    }
+
+    .cover-panel--left {
+      background-color: var(--band);
+      background-image:
+        linear-gradient(to right, transparent calc(33.333% - 1px), var(--band-rule) calc(33.333% - 1px), var(--band-rule) 33.333%, transparent 33.333%),
+        linear-gradient(to right, transparent calc(66.666% - 1px), var(--band-rule) calc(66.666% - 1px), var(--band-rule) 66.666%, transparent 66.666%);
+      color: var(--white);
+      padding: clamp(24px, 3vw, 44px) clamp(24px, 4.2vw, 64px);
+    }
+
+    .cover-panel--right {
+      background: var(--paper);
+      color: var(--ink);
+      border-left: 1px solid var(--ink);
+      padding: clamp(24px, 3vw, 44px) clamp(24px, 3vw, 44px);
+    }
+
+    /* Crisp parting seam flash on open */
+    .cover-seam {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 62%;
+      width: 2px;
+      margin-left: -1px;
+      background: var(--white);
+      z-index: 4;
+      pointer-events: none;
+      opacity: 0;
+      transform: scaleY(0);
+      transform-origin: center;
+      transition: transform 220ms var(--ease-out), opacity 220ms var(--ease-out);
+    }
+
+    /* Opening animation: both panels carry their content cleanly off-screen */
+    .cover-screen.is-opening {
+      pointer-events: none;
+    }
+    .cover-screen.is-opening .cover-seam {
+      opacity: 0.9;
+      transform: scaleY(1);
+    }
+    .cover-screen.is-opening .cover-panel--left {
+      transform: translate3d(-104%, 0, 0);
+    }
+    .cover-screen.is-opening .cover-panel--right {
+      transform: translate3d(104%, 0, 0);
+    }
+
+    @keyframes coverRevealUp {
+      from { opacity: 0; transform: translate3d(0, 16px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    .cover-anim {
+      animation: coverRevealUp 580ms var(--ease-out) both;
+    }
+    .cover-anim--2 { animation-delay: 80ms; }
+    .cover-anim--3 { animation-delay: 160ms; }
+    .cover-anim--4 { animation-delay: 240ms; }
+
+    /* Left poster rail & typography */
+    .cover-poster-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-3);
+      padding-bottom: var(--s-3);
+      border-bottom: 1px solid var(--band-hairline);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .cover-poster-mid {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(20px, 2.8vw, 36px);
+      padding: var(--s-4) 0;
+    }
+    .cover-poster-kicker {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--white);
+      opacity: 0.85;
+      margin: 0;
+    }
+    .cover-poster-title {
+      font-size: clamp(50px, 6.8vw, 114px);
+      line-height: 0.92;
+      letter-spacing: -0.045em;
+      font-weight: 400;
+      color: var(--white);
+      margin: 0;
+      text-wrap: balance;
+    }
+    .cover-poster-year {
+      display: inline-block;
+      font-weight: 300;
+      opacity: 0.82;
+    }
+    .cover-poster-deck {
+      font-size: clamp(15px, 1.2vw, 18px);
+      line-height: 1.5;
+      color: var(--white);
+      opacity: 0.9;
+      max-width: 48ch;
+      margin: 0;
+    }
+
+    .cover-spark-box {
+      padding-top: var(--s-3);
+      border-top: 1px solid var(--band-hairline);
+    }
+    .cover-spark-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: var(--s-2);
+      margin-bottom: 10px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--white);
+      opacity: 0.88;
+    }
+
+    .cover-poster-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-4);
+      padding-top: var(--s-4);
+      border-top: 1px solid var(--band-hairline);
+    }
+    .cover-cta {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 16px;
+      min-height: 54px;
+      padding: 14px 30px;
+      border: 1px solid var(--white);
+      background: var(--white);
+      color: var(--band);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 180ms var(--ease-out), opacity 180ms var(--ease-out);
+    }
+    .cover-cta:hover {
+      transform: translateY(-1px);
+      opacity: 0.95;
+    }
+    .cover-cta:active {
+      transform: translateY(0);
+    }
+    .cover-cta:focus-visible {
+      outline: 2px solid var(--white);
+      outline-offset: 4px;
+    }
+    .cover-cta-arrow {
+      display: inline-block;
+      transition: transform 200ms var(--ease-out);
+    }
+    .cover-cta:hover .cover-cta-arrow {
+      transform: translateX(6px);
+    }
+    .cover-key-hint {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--white);
+      opacity: 0.78;
+    }
+
+    /* Right index leaf */
+    .cover-index-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--s-3);
+      padding-bottom: var(--s-3);
+      border-bottom: 1px solid var(--rule);
+    }
+    .cover-theme-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 36px;
+      padding: 6px 12px;
+      border: 1px solid var(--rule);
+      background: var(--paper-raised);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 140ms var(--ease-std), background 140ms var(--ease-std);
+    }
+    .cover-theme-btn:hover {
+      border-color: var(--ink);
+    }
+    .cover-theme-swatch {
+      width: 10px;
+      height: 10px;
+      background: var(--band);
+      border: 1px solid var(--ink);
+      display: inline-block;
+    }
+
+    .cover-hero-stat {
+      padding: var(--s-4) 0;
+      border-bottom: 1px solid var(--ink);
+    }
+    .cover-hero-stat-num {
+      display: block;
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(38px, 3.8vw, 60px);
+      line-height: 1;
+      letter-spacing: -0.035em;
+      font-weight: 400;
+      color: var(--violet-ink);
+      margin: 8px 0 6px 0;
+    }
+    .cover-hero-stat-cap {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: var(--ink-2);
+    }
+
+    .cover-mini-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--rule);
+    }
+    .cover-mini-cell {
+      padding: 14px 12px 14px 0;
+      border-bottom: 1px solid var(--rule);
+    }
+    .cover-mini-cell:nth-child(2n) {
+      padding-left: 14px;
+      padding-right: 0;
+      border-left: 1px solid var(--rule);
+    }
+    .cover-mini-cell:nth-last-child(-n+2) {
+      border-bottom: 0;
+    }
+    .cover-mini-val {
+      display: block;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(16px, 1.45vw, 20px);
+      font-weight: 500;
+      color: var(--ink);
+      margin-top: 4px;
+    }
+    .cover-mini-val.is-alert {
+      color: var(--vermilion-ink);
+    }
+
+    .cover-toc-wrap {
+      padding-top: var(--s-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--s-2);
+    }
+    .cover-toc {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border-top: 1px solid var(--rule);
+    }
+    .cover-toc-btn {
+      appearance: none;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 34px 1fr auto;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 4px;
+      background: transparent;
+      border: 0;
+      border-bottom: 1px solid var(--rule);
+      color: var(--ink);
+      text-align: left;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      transition: background 140ms var(--ease-std), color 140ms var(--ease-std), padding-left 160ms var(--ease-out);
+    }
+    .cover-toc-btn:hover {
+      background: var(--paper-raised);
+      color: var(--violet-ink);
+      padding-left: 8px;
+    }
+    .cover-toc-btn:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: -2px;
+    }
+    .cover-toc-num {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-3);
+    }
+    .cover-toc-arrow {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-3);
+      transition: transform 160ms var(--ease-out), color 140ms var(--ease-std);
+    }
+    .cover-toc-btn:hover .cover-toc-arrow {
+      transform: translateX(3px);
+      color: var(--violet-ink);
+    }
+    .cover-toc-btn.is-audit .cover-toc-num,
+    .cover-toc-btn.is-audit:hover {
+      color: var(--vermilion-ink);
+    }
+
+    .cover-index-foot {
+      padding-top: var(--s-3);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-3);
+      display: flex;
+      justify-content: space-between;
+      gap: var(--s-2);
+    }
+
+    .band-logo-btn {
+      appearance: none;
+      background: none;
+      border: 0;
+      padding: 4px 6px;
+      color: inherit;
+      cursor: pointer;
+      transition: opacity 150ms var(--ease-std);
+    }
+    .band-logo-btn:hover {
+      opacity: 0.82;
+    }
+    .band-logo-btn:focus-visible {
+      outline: 2px solid var(--white);
+      outline-offset: 2px;
+    }
+
+    @media (max-width: 960px) {
+      .cover-screen {
+        grid-template-columns: 1fr;
+        overflow-y: auto;
+      }
+      .cover-panel {
+        min-height: auto;
+        max-height: none;
+        overflow-y: visible;
+      }
+      .cover-panel--right {
+        border-left: 0;
+        border-top: 1px solid var(--ink);
+      }
+      .cover-seam {
+        display: none;
+      }
+      .cover-screen.is-opening .cover-panel--left {
+        transform: translate3d(0, -104%, 0);
+      }
+      .cover-screen.is-opening .cover-panel--right {
+        transform: translate3d(0, 104%, 0);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .cover-panel,
+      .cover-seam,
+      #main,
+      .band {
+        transition-duration: 180ms !important;
+      }
+      .cover-screen.is-opening .cover-panel--left,
+      .cover-screen.is-opening .cover-panel--right {
+        transform: none !important;
+        opacity: 0 !important;
+      }
+      .cover-anim {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Pular para o conteúdo</a>
+
+  <!-- PÁGINA DE ABERTURA — CAPA MONOGRÁFICA ASSIMÉTRICA 62/38 -->
+  <section class="cover-screen" id="coverScreen" aria-labelledby="coverTitle" aria-modal="true" role="region">
+    <div class="cover-seam" aria-hidden="true"></div>
+
+    <!-- Folha Esquerda (62%): Pôster Monolítico na cor-assinatura do tema -->
+    <div class="cover-panel cover-panel--left">
+      <div class="cover-poster-top cover-anim">
+        <span>001 · Vet Life Centro Veterinário</span>
+        <span>SimplesVet · Auditoria ADR</span>
+      </div>
+
+      <div class="cover-poster-mid">
+        <p class="cover-poster-kicker cover-anim">Relatório Executivo · Janeiro a Novembro de 2026</p>
+        <h1 class="cover-poster-title cover-anim cover-anim--2" id="coverTitle">
+          Relatório<br>
+          Financeiro<br>
+          <span class="cover-poster-year">2026.</span>
+        </h1>
+        <p class="cover-poster-deck cover-anim cover-anim--3">
+          Leitura completa dos 11 meses de operação pós-auditoria (74 contas DRE reconciliadas), ponto de equilíbrio por regressão OLS e parecer contábil da ADR Contabilidade.
+        </p>
+
+        <div class="cover-spark-box cover-anim cover-anim--3">
+          <div class="cover-spark-meta">
+            <span>CURVA DE VENDAS BRUTAS · JAN–NOV/2026</span>
+            <span class="num">ABR R$ 59,2k → NOV R$ 113,3k (+91 %)</span>
+          </div>
+          <div id="coverSparkline"></div>
+        </div>
+      </div>
+
+      <div class="cover-poster-foot cover-anim cover-anim--4">
+        <button type="button" class="cover-cta" id="coverEnterBtn">
+          <span>Abrir painel completo</span>
+          <span class="cover-cta-arrow" aria-hidden="true">→</span>
+        </button>
+        <span class="cover-key-hint">Pressione Enter ou role ↓</span>
+      </div>
+    </div>
+
+    <!-- Folha Direita (38%): Folha de Rosto & Sumário Interativo sobre papel -->
+    <div class="cover-panel cover-panel--right">
+      <div>
+        <div class="cover-index-top cover-anim">
+          <span class="micro-upper" style="color:var(--ink-2);">Síntese &amp; Sumário</span>
+          <button type="button" class="cover-theme-btn" id="coverThemeBtn" aria-label="Trocar paleta de cores">
+            <span class="cover-theme-swatch" aria-hidden="true"></span>
+            <span>Temas (7)</span>
+          </button>
+        </div>
+
+        <div class="cover-hero-stat cover-anim cover-anim--2">
+          <span class="micro-upper" style="color:var(--ink-3);">Resultado Operacional Líquido · Jan–Nov</span>
+          <span class="cover-hero-stat-num num">+R$ 83,5k</span>
+          <p class="cover-hero-stat-cap">Margem líquida de <strong>8,9 %</strong> sobre vendas brutas, com seis meses consecutivos no azul (jun–nov/2026).</p>
+        </div>
+
+        <div class="cover-mini-grid cover-anim cover-anim--3" aria-label="Destaques numéricos">
+          <div class="cover-mini-cell">
+            <span class="micro-upper" style="color:var(--ink-3);">Vendas Brutas</span>
+            <span class="cover-mini-val">R$ 939,2k</span>
+          </div>
+          <div class="cover-mini-cell">
+            <span class="micro-upper" style="color:var(--ink-3);">Entradas Totais</span>
+            <span class="cover-mini-val">R$ 1.076,1k</span>
+          </div>
+          <div class="cover-mini-cell">
+            <span class="micro-upper" style="color:var(--ink-3);">Equilíbrio (OLS)</span>
+            <span class="cover-mini-val">R$ 73,2k/mês</span>
+          </div>
+          <div class="cover-mini-cell">
+            <span class="micro-upper" style="color:var(--ink-3);">Auditoria ADR</span>
+            <span class="cover-mini-val is-alert">13 / 14 ok</span>
+          </div>
+        </div>
+
+        <div class="cover-toc-wrap cover-anim cover-anim--4">
+          <span class="micro-upper" style="color:var(--ink-3);">Abrir direto no capítulo</span>
+          <ul class="cover-toc" aria-label="Sumário interativo de capítulos">
+            <li><button type="button" class="cover-toc-btn" data-cover-jump="0"><span class="cover-toc-num">01</span><span>Visão Geral &amp; Matriz de Entradas</span><span class="cover-toc-arrow" aria-hidden="true">→</span></button></li>
+            <li><button type="button" class="cover-toc-btn" data-cover-jump="2"><span class="cover-toc-num">03</span><span>Virada Semestral (1º vs 2º Sem.)</span><span class="cover-toc-arrow" aria-hidden="true">→</span></button></li>
+            <li><button type="button" class="cover-toc-btn" data-cover-jump="4"><span class="cover-toc-num">05</span><span>Trajetória &amp; 7 Marcos de 2026</span><span class="cover-toc-arrow" aria-hidden="true">→</span></button></li>
+            <li><button type="button" class="cover-toc-btn" data-cover-jump="6"><span class="cover-toc-num">07</span><span>Mapa de Calor das 10 Maiores Contas</span><span class="cover-toc-arrow" aria-hidden="true">→</span></button></li>
+            <li><button type="button" class="cover-toc-btn" data-cover-jump="8"><span class="cover-toc-num">09</span><span>Ponto de Equilíbrio (Regressão OLS)</span><span class="cover-toc-arrow" aria-hidden="true">→</span></button></li>
+            <li><button type="button" class="cover-toc-btn" data-cover-jump="9"><span class="cover-toc-num">10</span><span>Plano de Contas Completo (74 contas)</span><span class="cover-toc-arrow" aria-hidden="true">→</span></button></li>
+            <li><button type="button" class="cover-toc-btn is-audit" data-cover-jump="10"><span class="cover-toc-num">11</span><span>Auditoria ADR Contabilidade (Jan–Out)</span><span class="cover-toc-arrow" aria-hidden="true">→</span></button></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="cover-index-foot cover-anim cover-anim--4">
+        <span>11 seções · 74 contas DRE</span>
+        <span>Folio 001 / 083</span>
+      </div>
+    </div>
+  </section>
+
+  <header class="band" role="banner">
+    <div class="band-inner">
+      <div class="band-left">
+        <span class="band-folio num" id="bandFolioLeft">002</span>
+        <span class="band-running" id="bandTitle">Visão Geral</span>
+      </div>
+      <div class="band-logo-wrap">
+        <button type="button" class="band-logo-btn" id="reopenCoverBtn" aria-label="Voltar para a capa de abertura">
+          <span class="logotype logotype--band">
+            <span class="logotype-brand">vet life</span><span class="logotype-rule"></span><span class="logotype-title">Painel Financeiro</span><span class="logotype-year">2026</span>
+          </span>
+        </button>
+      </div>
+      <div class="band-right">
+        <nav class="pager-nav" aria-label="Seções" aria-keyshortcuts="j k 1 2 3 4 5 6 7 8 9 0 a g Escape">
+          <span class="pager-label">Seção</span>
+          <ol class="pager-list pager-desktop" id="pagerList">
+            <span class="pager-circle" id="pagerCircle" aria-hidden="true"></span>
+            <li><a class="pager-link" href="#s01" data-sec="0" aria-label="Seção 1: Visão Geral" aria-current="true">01</a></li>
+            <li><a class="pager-link" href="#s02" data-sec="1" aria-label="Seção 2: Estrutura">02</a></li>
+            <li><a class="pager-link" href="#s03" data-sec="2" aria-label="Seção 3: 1º vs 2º Sem.">03</a></li>
+            <li><a class="pager-link" href="#s04" data-sec="3" aria-label="Seção 4: Peso nas Vendas">04</a></li>
+            <li><a class="pager-link" href="#s05" data-sec="4" aria-label="Seção 5: Trajetória">05</a></li>
+            <li><a class="pager-link" href="#s06" data-sec="5" aria-label="Seção 6: Saídas Mensais">06</a></li>
+            <li><a class="pager-link" href="#s07" data-sec="6" aria-label="Seção 7: Mapa de Calor">07</a></li>
+            <li><a class="pager-link" href="#s08" data-sec="7" aria-label="Seção 8: Cobertura e Saldo">08</a></li>
+            <li><a class="pager-link" href="#s09" data-sec="8" aria-label="Seção 9: Equilíbrio (OLS)">09</a></li>
+            <li><a class="pager-link" href="#s10" data-sec="9" aria-label="Seção 10: Plano de Contas">10</a></li>
+            <li><a class="pager-link" href="#s11" data-sec="10" aria-label="Seção 11: Auditoria ADR">11</a></li>
+          </ol>
+          <div class="pager-mobile">
+            <button type="button" class="pager-step" id="pagerPrev" aria-label="Seção anterior">←</button>
+            <button type="button" class="pager-toggle" id="pagerToggle" aria-expanded="false" aria-controls="pagerMenu">
+              Seção <span class="num" id="pagerMobileNum">01</span> / 11
+            </button>
+            <button type="button" class="pager-step" id="pagerNext" aria-label="Próxima seção">→</button>
+          </div>
+        </nav>
+        <span class="band-folio num" id="bandFolioRight">003</span>
+        <span class="band-sep" aria-hidden="true"></span>
+        <button type="button" class="band-btn" id="themePanelBtn" aria-expanded="false" aria-controls="themePanel" aria-haspopup="dialog">
+          <span class="band-btn-glyph" aria-hidden="true"></span>
+          <span class="band-btn-label">Temas</span>
+        </button>
+      </div>
+    </div>
+    <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+  </header>
+
+  <div class="pager-dropdown" id="pagerMenu" hidden>
+    <ol id="pagerDropdownList"></ol>
+  </div>
+
+  <div class="grid-overlay" id="gridOverlay" aria-hidden="true">
+    <div class="grid-overlay-inner">
+      <div class="grid-overlay-col"></div><div class="grid-overlay-col"></div>
+      <div class="grid-overlay-col"></div><div class="grid-overlay-col"></div>
+      <div class="grid-overlay-col"></div><div class="grid-overlay-col"></div>
+      <div class="grid-overlay-col"></div><div class="grid-overlay-col"></div>
+      <div class="grid-overlay-col"></div><div class="grid-overlay-col"></div>
+      <div class="grid-overlay-col"></div><div class="grid-overlay-col"></div>
+    </div>
+  </div>
+
+  <main id="main">
+    <!-- SEÇÃO 01: VISÃO GERAL (HERO) -->
+    <section class="spread" id="s01" aria-labelledby="h01" data-sec-index="0" data-reveal>
+      <div class="spread-container">
+        <div class="spread-grid">
+          <div class="hero-masthead">
+            <span class="logotype logotype--hero">
+              <span class="logotype-brand">vet life</span><span class="logotype-rule"></span><span class="logotype-title">Centro Veterinário</span><span class="logotype-year">2026</span>
+            </span>
+            <span class="micro-upper" style="color:var(--ink-3);">SimplesVet · DRE Pós-Auditoria ADR · Jan–Nov 2026 · 74 Contas · <a href="#s11" style="color:var(--violet-ink);text-decoration:underline;text-underline-offset:3px;">Ver Auditoria Jan–Out (Seção 11) →</a></span>
+          </div>
+
+          <div class="hero-left">
+            <div>
+              <p class="kicker">01 — Visão Geral</p>
+              <h1 class="headline-display" id="h01" tabindex="-1">
+                <span class="line"><span class="line-inner">Do déficit à</span></span>
+                <span class="line"><span class="line-inner">virada: R$ 1,08 mi</span></span>
+                <span class="line"><span class="line-inner">em 11 meses.</span></span>
+              </h1>
+            </div>
+            <hr class="rule-strong" style="margin:0;">
+            <p class="lede">
+              Leitura completa dos lançamentos financeiros da <strong>Vet Life Centro Veterinário</strong> no SimplesVet (janeiro a novembro de 2026). Entre R$ 939,2 mil em vendas brutas e R$ 136,9 mil em receitas não operacionais, a clínica virou o jogo a partir de junho e acumulou <strong>+R$ 83,5 mil de resultado líquido</strong> — com seis meses seguidos no azul.
+            </p>
+          </div>
+
+          <div class="hero-right">
+            <div class="controls-row">
+              <span class="h3-sub" style="font-size:15px;">Matriz de entradas: 1 bloco = R$ 2.500 (430 blocos = R$ 1,076 mi)</span>
+              <div class="seg-group" role="group" aria-label="Agrupar R$ 1,076 mi em entradas por">
+                <button type="button" class="seg-btn" data-matrix-mode="all" aria-pressed="false">Total</button>
+                <button type="button" class="seg-btn" data-matrix-mode="destino" aria-pressed="true">Destino</button>
+                <button type="button" class="seg-btn" data-matrix-mode="origem" aria-pressed="false">Origem</button>
+                <button type="button" class="seg-btn" data-matrix-mode="trimestre" aria-pressed="false">Trimestre</button>
+              </div>
+            </div>
+            <div id="chart01"></div>
+            <div id="cap01"></div>
+          </div>
+
+          <div class="hero-kpi-strip" aria-label="Indicadores principais de 2026">
+            <div class="kpi-cell">
+              <span class="kpi-num num" aria-label="R$ 939,2 mil">R$&nbsp;<span data-countup="939.2" data-decimals="1">939,2</span>k</span>
+              <span class="kpi-cap">vendas brutas acumuladas (média de R$ 85,4 mil/mês em 11 meses)</span>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-num num" aria-label="R$ 460,2 mil">R$&nbsp;<span data-countup="460.2" data-decimals="1">460,2</span>k</span>
+              <span class="kpi-cap">receita operacional após custos e deduções (margem de 49,0 %)</span>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-num num" aria-label="+R$ 121,9 mil">+R$&nbsp;<span data-countup="121.9" data-decimals="1">121,9</span>k</span>
+              <span class="kpi-cap">resultado não operacional (aluguéis internos, descontos e energia)</span>
+            </div>
+            <div class="kpi-cell">
+              <span class="kpi-num num" aria-label="+R$ 83,5 mil">+R$&nbsp;<span data-countup="83.5" data-decimals="1">83,5</span>k</span>
+              <span class="kpi-cap">resultado operacional líquido no acumulado (8,9 % das vendas brutas)</span>
+              <span class="kpi-delta num">↑ 2º Sem: +R$ 89,9k</span>
+            </div>
+          </div>
+
+          <p class="scroll-cue">Role a página ou pressione J / K para percorrer as 11 seções financeiras — ou A para ir direto à Auditoria ADR ↓</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 02: ESTRUTURA DE CUSTOS & DESPESAS (gráfico à esquerda, texto à direita) -->
+    <section class="spread spread--spined" id="s02" aria-labelledby="h02" data-sec-index="1" data-reveal>
+      <div class="spread-container">
+        <div class="spread-grid">
+          <div class="page-left">
+            <h3 class="h3-sub" style="margin-bottom:var(--s-3);">Composição das despesas operacionais — R$ 498,6 mil (100 %)</h3>
+            <div id="chart02a"></div>
+            <div id="cap02a"></div>
+
+            <h3 class="h3-sub" style="margin-top:var(--s-6);margin-bottom:var(--s-3);">Destino das entradas totais (R$ 1.076,1 mil) — passe o mouse para cruzar com a Seção 01</h3>
+            <div id="chart02b"></div>
+            <div id="cap02b"></div>
+          </div>
+
+          <div class="page-right page-headline-first">
+            <p class="kicker">02 — Estrutura de custos e despesas</p>
+            <h2 class="headline-h2" id="h02" tabindex="-1">
+              <span class="line"><span class="line-inner">Para onde foi cada</span></span>
+              <span class="line"><span class="line-inner">real que entrou na</span></span>
+              <span class="line"><span class="line-inner">clínica em 2026.</span></span>
+            </h2>
+            <hr class="rule-strong">
+            <div class="body-cols">
+              <div>
+                <p>Das entradas totais de R$ 1.076,1 mil entre janeiro e novembro, quase metade (46,3 % ou R$ 498,6 mil) foi absorvida pelas despesas operacionais, seguida pelos custos operacionais (23,5 %) e pelas deduções da receita (21,0 %).</p>
+                <p>Dentro das despesas operacionais, o bloco <strong>Administrativas</strong> concentra 56,8 % (R$ 283,1 mil), puxado pelo aluguel do imóvel (R$ 112,2 mil), fatura do cartão Itaú (R$ 60,0 mil) e pró-labore (R$ 53,5 mil).</p>
+              </div>
+              <div>
+                <p>Na sequência aparecem Pessoal (20,6 %, com salários de R$ 58,9 mil, vale-alimentação, INSS e 13º), Utilidades (10,0 %, liderado por energia elétrica de R$ 30,6 mil), Terceirizados (7,9 %) e Tributos &amp; Financeiras (4,7 %).</p>
+                <p>Ao passar o cursor sobre qualquer linha da tabela de destino ao lado, os blocos correspondentes na matriz da Seção 01 são destacados automaticamente. Clique em qualquer cabeçalho para reordenar.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 03: DUMBBELL 1º SEMESTRE VS 2º SEMESTRE (texto à esquerda, gráfico à direita) -->
+    <section class="spread spread--spined" id="s03" aria-labelledby="h03" data-sec-index="2" data-reveal>
+      <div class="spread-container">
+        <div class="spread-grid">
+          <div class="page-left">
+            <p class="kicker">03 — Virada semestral</p>
+            <h2 class="headline-h2" id="h03" tabindex="-1">
+              <span class="line"><span class="line-inner">Vendas saltam 38 %</span></span>
+              <span class="line"><span class="line-inner">no 2º semestre com</span></span>
+              <span class="line"><span class="line-inner">estrutura contida.</span></span>
+            </h2>
+            <hr class="rule-strong">
+            <div class="body-cols">
+              <div>
+                <p>A comparação por halteres coloca lado a lado a média mensal do 1º semestre (Jan–Jun, círculos vazados) e do 2º semestre (Jul–Nov, pontos preenchidos). O faturamento médio subiu de <strong>R$ 72,7 mil</strong> para <strong>R$ 100,6 mil/mês</strong> (+R$ 27,9 mil).</p>
+                <p>Com isso, a receita operacional (margem após custos diretos e deduções) disparou +61 %: passou de R$ 33,2 mil para R$ 52,2 mil/mês, revertendo o prejuízo operacional recorrente dos seis primeiros meses.</p>
+              </div>
+              <div>
+                <p>O segredo da alavancagem está nas despesas fixas: enquanto as vendas aceleraram quase 40 %, as <strong>despesas administrativas caíram</strong> de R$ 26,4 mil para R$ 24,9 mil/mês, e os custos operacionais oscilaram apenas +R$ 1,7 mil/mês.</p>
+                <p>Use os controles acima do gráfico para ordenar os oito grandes grupos pelo patamar do 2º semestre, pela maior variação absoluta ou pela média inicial do 1º semestre.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="page-right">
+            <div class="controls-row">
+              <span class="h3-sub" style="font-size:15px;">Média mensal (R$ mil): 1º Sem. (Jan–Jun) vs 2º Sem. (Jul–Nov)</span>
+              <div class="seg-group" role="group" aria-label="Ordenar comparação semestral por">
+                <button type="button" class="seg-btn" data-dumb-sort="s2" aria-pressed="true">Por 2º Sem.</button>
+                <button type="button" class="seg-btn" data-dumb-sort="delta" aria-pressed="false">Por variação</button>
+                <button type="button" class="seg-btn" data-dumb-sort="s1" aria-pressed="false">Por 1º Sem.</button>
+              </div>
+            </div>
+            <div id="chart03"></div>
+            <div id="cap03"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 04: PESO DOS CUSTOS SOBRE AS VENDAS POR TRIMESTRE (SPREAD ASSINATURA) -->
+    <section class="spread spread--spined" id="s04" aria-labelledby="h04" data-sec-index="3" data-reveal>
+      <div class="spread-container">
+        <div class="spread-grid">
+          <div class="page-left spread-04-left">
+            <div class="limits-lead-stat" id="limitsLeadStat">
+              <span class="micro-upper" id="limitsLeadKicker">Acumulado · Jan–Nov 2026 (Vendas: R$ 939,2k)</span>
+              <span class="limits-lead-num num" id="limitsLeadNum">53 %</span>
+              <p class="lede" id="limitsLeadCap" style="max-width:36ch;">das vendas brutas foram absorvidas pelas despesas operacionais, contra 27 % de custos diretos e 24 % de deduções.</p>
+            </div>
+            <div>
+              <hr class="rule-strong" style="margin-top:0;">
+              <div class="body-cols">
+                <div>
+                  <p>Quando o faturamento cai, a estrutura fixa pesa mais sobre cada real vendido. No <strong>2º Trimestre</strong> (puxado pelo piso de abril), as despesas operacionais consumiram 68 % das vendas e os três blocos somaram 116 % — exigindo o colchão não operacional.</p>
+                  <p>No <strong>3º Trimestre</strong>, a história se inverteu: as despesas operacionais recuaram para 42 % das vendas brutas e o resultado operacional ficou fortemente positivo (+R$ 30,2 mil no trimestre).</p>
+                </div>
+                <div>
+                  <p>Alterne entre os filtros trimestrais ao lado para acompanhar a compressão simultânea de custos diretos, deduções e despesas operacionais como percentual das vendas brutas.</p>
+                  <p>O 4º Trimestre contempla outubro e novembro (meses fechados disponíveis na exportação do SimplesVet), mantendo o peso das despesas fixas em 46 % das vendas.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="page-right page-headline-first">
+            <p class="kicker">04 — Absorção sobre vendas brutas</p>
+            <h2 class="headline-h2" id="h04" tabindex="-1">
+              <span class="line"><span class="line-inner">O peso da estrutura</span></span>
+              <span class="line"><span class="line-inner">cai de 68 % para</span></span>
+              <span class="line"><span class="line-inner">42 % no 3º trimestre.</span></span>
+            </h2>
+            <hr class="rule-strong">
+            <div class="controls-row">
+              <div class="seg-group" role="group" aria-label="Filtrar absorção sobre vendas por período">
+                <button type="button" class="seg-btn" data-limit-period="Acumulado" aria-pressed="true">Acumulado</button>
+                <button type="button" class="seg-btn" data-limit-period="1º Trim" aria-pressed="false">1º Trim</button>
+                <button type="button" class="seg-btn" data-limit-period="2º Trim" aria-pressed="false">2º Trim</button>
+                <button type="button" class="seg-btn" data-limit-period="3º Trim" aria-pressed="false">3º Trim</button>
+                <button type="button" class="seg-btn" data-limit-period="4º Trim*" aria-pressed="false">4º Trim*</button>
+              </div>
+            </div>
+            <p class="sr-only" id="limitsLive" aria-live="polite">Acumulado: 27 % custos diretos, 24 % deduções, 53 % despesas operacionais.</p>
+            <div id="chart04"></div>
+            <div id="cap04"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 05: TRAJETÓRIA MENSAL DE VENDAS & MARCOS (texto à esquerda, gráfico à direita) -->
+    <section class="spread spread--spined" id="s05" aria-labelledby="h05" data-sec-index="4" data-reveal>
+      <div class="spread-container">
+        <div class="spread-grid">
+          <div class="page-left">
+            <p class="kicker">05 — Trajetória e marcos de 2026</p>
+            <h2 class="headline-h2" id="h05" tabindex="-1">
+              <span class="line"><span class="line-inner">Do vale de abril</span></span>
+              <span class="line"><span class="line-inner">ao recorde histórico</span></span>
+              <span class="line"><span class="line-inner">em novembro.</span></span>
+            </h2>
+            <hr class="rule-strong">
+            <div class="body-cols">
+              <div>
+                <p>A curva de vendas brutas atravessou um primeiro semestre volátil — de R$ 76,9 mil em janeiro ao piso de R$ 59,2 mil em abril — antes de engatar uma expansão vigorosa que alcançou <strong>R$ 113,3 mil em novembro</strong> (+91 % sobre o vale).</p>
+                <p>A linha tracejada horizontal marca o ponto de equilíbrio operacional estimado (R$ 91,1 mil/mês): sempre que as vendas cruzaram esse teto, a operação principal gerou lucro próprio sem depender de subaluguéis.</p>
+              </div>
+              <div>
+                <p>Logo abaixo da curva, sete marcos financeiros destacam os pontos de inflexão do ano — do pico de comissões em março ao recorde de margem líquida em agosto (+25,9 %) e à absorção do 13º salário em novembro.</p>
+                <p>Clique em qualquer marcador quadrado (ou navegue com as setas ← / → do teclado) para atualizar o cartão de diagnóstico abaixo.</p>
+              </div>
+            </div>
+
+            <div class="timeline-detail" id="timelineDetail" aria-live="polite"></div>
+          </div>
+
+          <div class="page-right">
+            <h3 class="h3-sub" style="font-size:15px;margin-bottom:var(--s-3);">Vendas brutas mensais (R$ mil) e 7 marcos financeiros de Jan a Nov/2026</h3>
+            <div id="chart05a"></div>
+            <div id="chart05b" class="timeline-axis-wrap"></div>
+            <div id="cap05"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 06: SAÍDAS MENSAIS EMPILHADAS (scrollytelling fixo) -->
+    <section class="spread spread--spined" id="s06" aria-labelledby="h06" data-sec-index="5" data-reveal>
+      <div class="spread-container">
+        <div class="spread-grid scrolly-grid-mid">
+          <div class="page-left">
+            <p class="kicker">06 — Anatomia das saídas mensais</p>
+            <h2 class="headline-h2" id="h06" tabindex="-1">
+              <span class="line"><span class="line-inner">Saídas oscilam de</span></span>
+              <span class="line"><span class="line-inner">R$ 75k a R$ 99k</span></span>
+              <span class="line"><span class="line-inner">ao longo do ano.</span></span>
+            </h2>
+            <hr class="rule-strong">
+            <p class="body-single">As colunas empilhadas somam custos operacionais, deduções da receita e despesas operacionais em cada um dos 11 meses de 2026 (total de R$ 977,6 mil em saídas operacionais). Role pelos passos narrativos ou alterne entre valores em R$ mil e participação percentual.</p>
+
+            <div class="scrolly-mobile-tabs">
+              <div class="seg-group" role="group" aria-label="Etapas narrativas das saídas mensais">
+                <button type="button" class="seg-btn" data-step-tab="0" aria-pressed="true">Custos diretos</button>
+                <button type="button" class="seg-btn" data-step-tab="1" aria-pressed="false">Deduções</button>
+                <button type="button" class="seg-btn" data-step-tab="2" aria-pressed="false">Visão total</button>
+              </div>
+            </div>
+
+            <div class="scrolly-steps" id="scrollySteps">
+              <button type="button" class="scrolly-step is-active" data-step="0" aria-pressed="true">
+                <span class="micro-upper">Etapa 01 · Foco em custos operacionais</span>
+                <span class="scrolly-step-title">Fornecedores e laboratório somam R$ 252,8 mil</span>
+                <span class="scrolly-step-body">Isolando os custos diretos, o pico ocorre em março (R$ 28,2 mil) e julho (R$ 26,6 mil), quando a reposição de produtos e os repasses laboratoriais acompanharam o ganho de volume da clínica.</span>
+              </button>
+              <button type="button" class="scrolly-step" data-step="1" aria-pressed="false">
+                <span class="micro-upper">Etapa 02 · Foco em deduções da receita</span>
+                <span class="scrolly-step-title">Comissões e Simples Nacional aceleram no 2º sem.</span>
+                <span class="scrolly-step-body">As deduções saltaram da mínima de R$ 14,0 mil em junho para R$ 27,3 mil em julho e R$ 24,5 mil em novembro, refletindo maiores comissões de serviço e o salto do Simples Nacional (R$ 4,6 mil em nov.).</span>
+              </button>
+              <button type="button" class="scrolly-step" data-step="2" aria-pressed="false">
+                <span class="micro-upper">Etapa 03 · Estrutura completa</span>
+                <span class="scrolly-step-title">Despesas fixas estabilizam enquanto vendas crescem</span>
+                <span class="scrolly-step-body">Com todas as quatro camadas ativas, fica claro por que o 2º semestre deu lucro: o total de saídas ficou entre R$ 84k e R$ 99k mesmo quando as vendas ultrapassaram R$ 100k–R$ 113k.</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="page-right">
+            <div class="scrolly-sticky">
+              <div class="controls-row">
+                <div id="volumeLegend" class="seg-group" style="gap:6px;" role="group" aria-label="Alternar séries de saídas"></div>
+                <div class="seg-group" role="group" aria-label="Modo de exibição das colunas">
+                  <button type="button" class="seg-btn" data-vol-mode="abs" aria-pressed="true">R$ mil</button>
+                  <button type="button" class="seg-btn" data-vol-mode="share" aria-pressed="false">% do mês</button>
+                </div>
+              </div>
+              <div id="chart06"></div>
+              <div id="cap06"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 07: MAPA DE CALOR MENSAL DAS 10 MAIORES CONTAS (LARGURA TOTAL) -->
+    <section class="spread" id="s07" aria-labelledby="h07" data-sec-index="6" data-reveal>
+      <div class="spread-container">
+        <div class="spread-grid">
+          <div class="page-full">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:var(--s-6);align-items:end;">
+              <div>
+                <p class="kicker">07 — Mapa de calor mensal</p>
+                <h2 class="headline-h2" id="h07" tabindex="-1">
+                  <span class="line"><span class="line-inner">As 10 maiores contas</span></span>
+                  <span class="line"><span class="line-inner">de saída, mês a mês,</span></span>
+                  <span class="line"><span class="line-inner">em R$ mil.</span></span>
+                </h2>
+              </div>
+              <div class="body-cols">
+                <div>
+                  <p>Juntas, as 10 maiores contas individuais somam <strong>R$ 740,5 mil</strong> — mais de três quartos de todas as saídas operacionais da clínica. Clique em qualquer mês ou na coluna Média para reordenar o ranking ao vivo.</p>
+                </div>
+                <div>
+                  <p>Arraste o controle de destaque abaixo para isolar apenas os desembolsos acima de um piso em R$ mil e identificar rapidamente picos de fornecedores (março), comissões (julho) e cartão Itaú (abril e setembro).</p>
+                </div>
+              </div>
+            </div>
+
+            <hr class="rule-strong">
+
+            <div class="controls-row">
+              <label class="range-control" for="hmThreshold">
+                <span>Destacar células de pelo menos R$ <strong id="hmThresholdVal" class="num">0</strong> mil</span>
+                <input type="range" id="hmThreshold" min="0" max="18" step="1" value="0">
+              </label>
+              <span class="mono-meta num" id="hmLiveCount" aria-live="polite">110 de 110 células mensais</span>
+            </div>
+
+            <div id="chart07"></div>
+            <div class="hm-ramp" aria-label="Escala de cor do mapa de calor">
+              <span class="micro-upper" style="margin-right:var(--s-1);">Escala (R$ mil)</span>
+              <span class="hm-ramp-item"><span class="hm-ramp-box" style="background:var(--violet-100);"></span>0–2,9k</span>
+              <span class="hm-ramp-item"><span class="hm-ramp-box" style="background:var(--violet-200);"></span>3–5,9k</span>
+              <span class="hm-ramp-item"><span class="hm-ramp-box" style="background:var(--violet-300);"></span>6–8,9k</span>
+              <span class="hm-ramp-item"><span class="hm-ramp-box" style="background:var(--violet-400);"></span>9–12,9k</span>
+              <span class="hm-ramp-item"><span class="hm-ramp-box" style="background:var(--violet-500);"></span>13–16,9k</span>
+              <span class="hm-ramp-item"><span class="hm-ramp-box" style="background:var(--violet-600);"></span>17k+</span>
+            </div>
+            <div id="cap07"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 08: COBERTURA NÃO OPERACIONAL & SALDO MENSAL (gráficos à esquerda, texto à direita) -->
+    <section class="spread spread--spined" id="s08" aria-labelledby="h08" data-sec-index="7" data-reveal>
+      <div class="spread-container">
+        <div class="spread-grid">
+          <div class="page-left">
+            <div class="controls-row">
+              <h3 class="h3-sub" style="font-size:15px;">Matriz de proporção 10×10 (100 unidades)</h3>
+              <div class="seg-group" role="group" aria-label="Selecionar proporção do gráfico waffle">
+                <button type="button" class="seg-btn" data-waffle-seg="Não operacional" aria-pressed="true">Não operacional</button>
+                <button type="button" class="seg-btn" data-waffle-seg="Cobertura Aluguel" aria-pressed="false">Aluguel</button>
+                <button type="button" class="seg-btn" data-waffle-seg="Cobertura Energia" aria-pressed="false">Energia</button>
+                <button type="button" class="seg-btn" data-waffle-seg="Custos diretos" aria-pressed="false">Custos diretos</button>
+              </div>
+            </div>
+            <div class="waffle-stage">
+              <div id="chart08a"></div>
+              <div class="waffle-stat-box">
+                <div class="waffle-rot-frame" id="waffleRotStat"></div>
+                <p class="fig-text" id="waffleUnitText" style="max-width:22ch;">de cada R$ 100 em receitas não operacionais vêm de aluguéis internos</p>
+              </div>
+            </div>
+            <div id="cap08a"></div>
+
+            <div class="controls-row" style="margin-top:var(--s-6);">
+              <h3 class="h3-sub" style="font-size:15px;">Saldo mensal divergente (R$ mil)</h3>
+              <div style="display:flex;flex-wrap:wrap;gap:var(--s-2);">
+                <div class="seg-group" role="group" aria-label="Selecionar métrica de saldo mensal">
+                  <button type="button" class="seg-btn" data-div-metric="resLiq" aria-pressed="true">Resultado líquido</button>
+                  <button type="button" class="seg-btn" data-div-metric="resOp" aria-pressed="false">Resultado operacional</button>
+                </div>
+                <div class="seg-group" role="group" aria-label="Ordenar meses do saldo">
+                  <button type="button" class="seg-btn" data-likert-sort="chrono" aria-pressed="true">Jan–Nov</button>
+                  <button type="button" class="seg-btn" data-likert-sort="value" aria-pressed="false">Por valor</button>
+                </div>
+              </div>
+            </div>
+            <div id="chart08b"></div>
+            <div id="cap08b"></div>
+          </div>
+
+          <div class="page-right page-headline-first">
+            <p class="kicker">08 — Colchão não operacional &amp; saldo</p>
+            <h2 class="headline-h2" id="h08" tabindex="-1">
+              <span class="line"><span class="line-inner">Subaluguéis pagam</span></span>
+              <span class="line"><span class="line-inner">74 % do aluguel e</span></span>
+              <span class="line"><span class="line-inner">blindam o caixa.</span></span>
+            </h2>
+            <hr class="rule-strong">
+            <div class="body-cols">
+              <div>
+                <p>Um dos pilares mais importantes do balanço da Vet Life é a linha de receitas não operacionais (<strong>R$ 136,9 mil</strong>). Só os subaluguéis internos — Banho/Tosa (R$ 42,4k), Consultório Dra. Thayane (R$ 21,4k) e Consultório Dra. Rafaella (R$ 19,3k) — somam R$ 83,0 mil e cobrem <strong>74,0 %</strong> do aluguel principal (R$ 112,2 mil).</p>
+                <p>O mesmo padrão aparece na energia elétrica: o reembolso da Equatorial (R$ 22,0 mil) devolve <strong>71,9 %</strong> da conta de luz (R$ 30,6 mil). Explore os quatro filtros do gráfico waffle ao lado para ver cada razão.</p>
+              </div>
+              <div>
+                <p>Nas barras divergentes logo abaixo, alterne entre <strong>Resultado líquido</strong> (+R$ 83,5k no ano, com 7 meses positivos) e <strong>Resultado operacional</strong> (−R$ 38,4k no ano, negativo de Jan a Jun e positivo de Jul a Nov, exceto Out).</p>
+                <p>A comparação evidencia tanto a força do modelo de ocupação compartilhada quanto o ganho real de rentabilidade clínica conquistado a partir de julho.</p>
+              </div>
+            </div>
+            <div class="evidence-summary-strip" aria-label="Índices-chave de cobertura e caixa">
+              <div>
+                <span class="h3-sub num" style="font-size:36px;font-weight:400;display:block;margin-bottom:4px;">74,0 %</span>
+                <span class="fig-text">do aluguel principal coberto pelos subaluguéis internos</span>
+              </div>
+              <div>
+                <span class="h3-sub num" style="font-size:36px;font-weight:400;display:block;margin-bottom:4px;">71,9 %</span>
+                <span class="fig-text">da energia elétrica reembolsada via Equatorial</span>
+              </div>
+              <div>
+                <span class="h3-sub num" style="font-size:36px;font-weight:400;display:block;margin-bottom:4px;">6 meses</span>
+                <span class="fig-text">seguidos de resultado líquido positivo (Jun a Nov/26)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 09: DISPERSÃO & PONTO DE EQUILÍBRIO OLS (texto à esquerda, gráfico à direita) -->
+    <section class="spread spread--spined" id="s09" aria-labelledby="h09" data-sec-index="8" data-reveal>
+      <div class="spread-container">
+        <div class="spread-grid">
+          <div class="page-left">
+            <p class="kicker">09 — Ponto de equilíbrio (regressão OLS)</p>
+            <h2 class="headline-h2" id="h09" tabindex="-1">
+              <span class="line"><span class="line-inner">Cada R$ 1 a mais em</span></span>
+              <span class="line"><span class="line-inner">vendas gera +R$ 0,62</span></span>
+              <span class="line"><span class="line-inner">no resultado líquido.</span></span>
+            </h2>
+            <hr class="rule-strong">
+            <div class="body-cols">
+              <div>
+                <p>Plotando os 11 meses de 2026 com Vendas Brutas no eixo horizontal e Resultado no eixo vertical, a regressão linear (OLS) revela alta previsibilidade: para cada real adicional faturado, a sobra cresce <strong data-slope>+R$ 0,62</strong> (R² = 0,86).</p>
+                <p>O cruzamento da reta com a linha zero define o <strong>ponto de equilíbrio</strong>: <strong>R$ 73,2 mil/mês</strong> no resultado líquido (com apoio não operacional) e <strong>R$ 91,1 mil/mês</strong> no resultado operacional puro.</p>
+              </div>
+              <div>
+                <p>Use os filtros ao lado para alternar entre Resultado Líquido e Operacional, isolar trimestres específicos ou elevar o piso mínimo de vendas — a inclinação, o R² e o ponto de equilíbrio são recalculados instantaneamente no navegador.</p>
+                <p>Formas distintas por trimestre (círculo, quadrado, triângulo e losango) mantêm a leitura acessível independentemente da paleta de cores escolhida.</p>
+              </div>
+            </div>
+            <div style="margin-top:var(--s-6);padding-top:var(--s-4);border-top:1px solid var(--rule);display:flex;gap:var(--s-6);flex-wrap:wrap;">
+              <div>
+                <span class="micro-upper" style="display:block;margin-bottom:4px;">Inclinação (OLS)</span>
+                <span class="h3-sub num" id="scatterSlopeReadout">+R$ 0,62 por R$ 1 vendido</span>
+              </div>
+              <div>
+                <span class="micro-upper" style="display:block;margin-bottom:4px;">Ajuste</span>
+                <span class="h3-sub num" id="scatterR2Readout">R² 0,86</span>
+              </div>
+              <div>
+                <span class="micro-upper" style="display:block;margin-bottom:4px;">Ponto de equilíbrio</span>
+                <span class="h3-sub num" id="scatterBreakevenReadout">R$ 73,2 mil/mês</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="page-right">
+            <div class="controls-row">
+              <span class="h3-sub" style="font-size:15px;">Resultado mensal (y) vs Vendas brutas (x), em R$ mil — 11 meses de 2026</span>
+              <div class="seg-group" role="group" aria-label="Alternar eixo vertical da regressão">
+                <button type="button" class="seg-btn" data-scatter-y="resLiq" aria-pressed="true">Resultado líquido</button>
+                <button type="button" class="seg-btn" data-scatter-y="resOp" aria-pressed="false">Resultado operacional</button>
+              </div>
+            </div>
+            <div class="controls-row">
+              <div class="seg-group" id="scatterSectors" role="group" aria-label="Filtrar trimestres na dispersão"></div>
+              <label class="range-control" for="scatterMinScore">
+                <span>Vendas mín. R$ <strong id="scatterMinVal" class="num">55</strong>k</span>
+                <input type="range" id="scatterMinScore" min="55" max="105" step="5" value="55">
+              </label>
+              <label class="check-control" for="scatterTrendToggle">
+                <input type="checkbox" id="scatterTrendToggle" checked>
+                <span>Reta OLS</span>
+              </label>
+            </div>
+            <div id="chart09"></div>
+            <div id="cap09"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 10: PLANO DE CONTAS COMPLETO (74 CONTAS DRE) & EXPORTAÇÃO CSV -->
+    <section class="spread spread--spined spread--compact" id="s10" aria-labelledby="h10" data-sec-index="9" data-reveal>
+      <div class="spread-container">
+        <div class="spread-grid">
+          <div class="page-left">
+            <h3 class="h3-sub" style="font-size:15px;margin-bottom:var(--s-4);">Síntese de destinação das entradas totais (R$ 1.076,1 mil)…</h3>
+            <div id="chart10a"></div>
+            <div id="cap10a"></div>
+          </div>
+
+          <div class="page-right page-headline-first">
+            <p class="kicker">10 — Plano de contas DRE &amp; exportação</p>
+            <h2 class="headline-h2" id="h10" tabindex="-1">
+              <span class="line"><span class="line-inner">Audite todas as 74</span></span>
+              <span class="line"><span class="line-inner">contas do SimplesVet</span></span>
+              <span class="line"><span class="line-inner">mês a mês.</span></span>
+            </h2>
+            <hr class="rule-strong">
+            <div class="body-cols">
+              <div>
+                <p>O fechamento reúne todas as 74 contas da DRE exportada do SimplesVet — incluindo subtotais hierárquicos e contas analíticas — com barras de peso, sparkline mensal de Jan a Nov e variação percentual entre o 1º e o 2º semestre.</p>
+              </div>
+              <div>
+                <p>Busque por nome, filtre por grupo contábil, oculte subtotais para somar contas folha, clique em qualquer linha para abrir a faixa completa dos 11 meses e baixe o recorte filtrado em CSV (UTF-8 com ponto e vírgula, pronto para Excel).</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Parte B: Tabela completa pesquisável das 74 contas DRE -->
+          <div class="page-full" style="margin-top:var(--s-6);margin-bottom:calc(-1 * var(--s-6));padding-top:var(--s-6);padding-bottom:var(--s-6);border-top:1px solid var(--ink);background:var(--paper);position:relative;z-index:2;">
+            <div class="controls-row">
+              <div>
+                <h3 class="h3-sub">Lançamentos Financeiros Consolidados — 74 contas (Jan–Nov 2026)</h3>
+                <p class="mono-meta num" id="marketCount" aria-live="polite" style="margin-top:4px;">Exibindo 74 de 74 contas</p>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:var(--s-3);align-items:center;">
+                <label class="sr-only" for="marketSearch">Buscar contas financeiras</label>
+                <input type="search" id="marketSearch" class="text-input" placeholder="Buscar conta ou subgrupo…">
+                <div class="seg-group" role="group" aria-label="Filtrar contas por grupo DRE" id="marketRegionFilters">
+                  <button type="button" class="seg-btn" data-mregion="Todas" aria-pressed="true">Todas</button>
+                  <button type="button" class="seg-btn" data-mregion="Receitas & Vendas" aria-pressed="false">Receitas</button>
+                  <button type="button" class="seg-btn" data-mregion="Custos & Deduções" aria-pressed="false">Custos &amp; Ded.</button>
+                  <button type="button" class="seg-btn" data-mregion="Desp. Operacionais" aria-pressed="false">Desp. Op.</button>
+                  <button type="button" class="seg-btn" data-mregion="Não Operacional" aria-pressed="false">Não Op.</button>
+                  <button type="button" class="seg-btn" data-mregion="Resultados & Caixa" aria-pressed="false">Resultados</button>
+                </div>
+                <label class="check-control" for="hideSubtotalsToggle">
+                  <input type="checkbox" id="hideSubtotalsToggle">
+                  <span>Somente contas folha</span>
+                </label>
+                <button type="button" class="fig-table-btn" id="downloadCsvBtn">Baixar CSV ↓</button>
+              </div>
+            </div>
+            <div id="chart10b"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEÇÃO 11: AUDITORIA FINANCEIRA PRÉ-DRE (ADR CONTABILIDADE · JAN–OUT/2026) -->
+    <section class="spread spread--spined" id="s11" aria-labelledby="h11" data-sec-index="10" data-reveal>
+      <div class="spread-container">
+        <div class="spread-grid">
+          <div class="page-left">
+            <p class="kicker">11 — Auditoria Financeira (ADR Contabilidade)</p>
+            <h2 class="headline-h2" id="h11" tabindex="-1">
+              <span class="line"><span class="line-inner">Auditoria depurou</span></span>
+              <span class="line"><span class="line-inner">a DRE; só falta</span></span>
+              <span class="line"><span class="line-inner">conciliar bancos.</span></span>
+            </h2>
+            <hr class="rule-strong">
+
+            <div class="audit-meta-bar">
+              <div>
+                <span class="micro-upper" style="display:block;color:var(--ink);">ADR Contabilidade · AD Soluções Contábeis</span>
+                <span class="mono-meta">Contadoras Adriana Silva e Aline Luz · Conferência em 11/11/2026 (Jan–Out/2026)</span>
+              </div>
+              <a class="fig-table-btn" href="/assets/aistudio/Auditoria_Financeira_VetLife_Jan-Out_2026_1a18cac9.pdf" download="Auditoria_Financeira_VetLife_Jan-Out_2026.pdf">Baixar PDF original ↓</a>
+            </div>
+
+            <div class="body-cols">
+              <div>
+                <p>Antes da geração desta DRE (jan–nov/2026), a <strong>ADR Contabilidade</strong> auditou os lançamentos de janeiro a outubro no SimplesVet. Embora as somas fechassem matematicamente, distorções de classificação faziam o <strong>Resultado Operacional parecer +R$ 81,6 mil</strong> quando, na realidade, a operação pura acumulava déficit de <strong>−R$ 54,6 mil</strong> no período.</p>
+                <p>Após o parecer, <strong>todas as reclassificações contábeis foram executadas</strong>: aluguéis internos (R$ 75,4k), descontos financeiros (R$ 30,3k) e reembolsos de energia (R$ 19,6k) migraram para Receitas Não Operacionais; Simples Nacional e estorno de R$ 200 entraram em Deduções; Pronampe passou para Despesas Não Operacionais; e adiantamentos/vendas em aberto saíram da Receita Operacional.</p>
+              </div>
+              <div>
+                <p><strong>A única frente ainda não conciliada retroativamente é a bancária:</strong> em 2026, os pagamentos eram lançados na <strong>Unicred</strong> (levando o saldo a −R$ 239,7 mil), enquanto os recebimentos Stone/PIX caíam no <strong>Itaú</strong> (inflando o saldo para +R$ 371,1 mil), sem o registro das transferências entre contas.</p>
+                <p>Como a conciliação extrato a extrato não foi feita para os meses anteriores, <strong>os saldos bancários e de caixas foram apenas ajustados</strong> no sistema — garantindo a leitura íntegra da DRE nas Seções 01–10, enquanto a conciliação das transferências fica como único item pendente para um futuro balanço patrimonial.</p>
+              </div>
+            </div>
+
+            <div class="evidence-summary-strip" aria-label="Resumo do saneamento pós-auditoria">
+              <div>
+                <span class="h3-sub num" style="font-size:36px;font-weight:400;display:block;margin-bottom:4px;">13 / 14</span>
+                <span class="fig-text">achados da auditoria já tratados e refletidos nesta DRE</span>
+              </div>
+              <div>
+                <span class="h3-sub num" style="font-size:36px;font-weight:400;display:block;margin-bottom:4px;color:var(--vermilion-ink);">−R$ 136,2k</span>
+                <span class="fig-text">ajuste real no Resultado Operacional de jan–out após reclassificações</span>
+              </div>
+              <div>
+                <span class="h3-sub num" style="font-size:36px;font-weight:400;display:block;margin-bottom:4px;">1 pendência</span>
+                <span class="fig-text">conciliação bancária retroativa Itaú ↔ Unicred (saldos apenas ajustados)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="page-right">
+            <h3 class="h3-sub" style="font-size:15px;margin-bottom:var(--s-3);">Impacto das correções na DRE de Jan–Out/2026 (Antes × Depois, em R$ mil)</h3>
+            <div id="chart11a"></div>
+            <div id="cap11a"></div>
+          </div>
+
+          <!-- Parte B: Diagnóstico Bancário e de Caixas (Achado #1) -->
+          <div class="page-full" style="margin-top:var(--s-6);padding-top:var(--s-6);border-top:1px solid var(--ink);background:var(--paper);position:relative;z-index:2;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:var(--s-6);align-items:end;margin-bottom:var(--s-4);">
+              <div>
+                <span class="micro-upper" style="color:var(--vermilion-ink);">Achado #01 · Única pendência de conciliação</span>
+                <h3 class="h3-sub" style="margin-top:6px;">Por que os bancos ficaram distorcidos (Unicred × Itaú) e o que foi feito</h3>
+              </div>
+              <p style="margin:0;font-size:14px;line-height:1.55;color:var(--ink-2);">
+                Em 2026, a <strong>Unicred</strong> registrou R$ 12,4 mil de entradas contra R$ 240,9 mil de saídas (<strong>−R$ 228,5 mil</strong> líquidos), quase exatamente o espelho do <strong>Itaú</strong> (<strong>+R$ 226,2 mil</strong> líquidos no período). Sem lançar transferências entre bancos, um ficou impossivelmente negativo e o outro inflado. Os saldos foram ajustados manualmente; falta apenas a conciliação bancária mensal com extratos.
+              </p>
+            </div>
+            <div id="chart11b"></div>
+            <div id="cap11b"></div>
+          </div>
+
+          <!-- Parte C: Matriz Completa dos 14 Achados + Checklist de Próximos Passos -->
+          <div class="page-full" style="margin-top:var(--s-6);margin-bottom:calc(-1 * var(--s-6));padding-top:var(--s-6);padding-bottom:var(--s-6);border-top:1px solid var(--rule);background:var(--paper);position:relative;z-index:2;">
+            <div class="controls-row">
+              <div>
+                <h3 class="h3-sub">Matriz Completa dos 14 Achados da Auditoria ADR (Jan–Out/2026)</h3>
+                <p class="mono-meta num" id="auditCount" aria-live="polite" style="margin-top:4px;">Exibindo 14 de 14 achados</p>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:var(--s-3);align-items:center;">
+                <div class="seg-group" role="group" aria-label="Filtrar achados por situação">
+                  <button type="button" class="seg-btn" data-audit-status="todos" aria-pressed="true">Todos (14)</button>
+                  <button type="button" class="seg-btn" data-audit-status="pendente" aria-pressed="false">Pendente (1)</button>
+                  <button type="button" class="seg-btn" data-audit-status="ajustado" aria-pressed="false">Ajustados (13)</button>
+                </div>
+                <div class="seg-group" role="group" aria-label="Filtrar achados por prioridade">
+                  <button type="button" class="seg-btn" data-audit-prio="Todas" aria-pressed="true">Todas prioridades</button>
+                  <button type="button" class="seg-btn" data-audit-prio="Alta" aria-pressed="false">Alta</button>
+                  <button type="button" class="seg-btn" data-audit-prio="Média" aria-pressed="false">Média</button>
+                  <button type="button" class="seg-btn" data-audit-prio="Baixa" aria-pressed="false">Baixa</button>
+                </div>
+              </div>
+            </div>
+            <div id="chart11c"></div>
+
+            <div style="margin-top:var(--s-6);padding-top:var(--s-5);border-top:1px solid var(--rule);">
+              <span class="micro-upper">Plano de Ação da Auditoria (Pág. 6 do Relatório ADR)</span>
+              <h3 class="h3-sub" style="margin-top:4px;">Status atualizado dos 7 próximos passos sugeridos</h3>
+              <ul class="audit-steps-list" id="auditStepsList"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="colophon" role="contentinfo">
+    <div class="spread-container">
+      <div class="colophon-grid">
+        <div class="colophon-col">
+          <span class="logotype logotype--footer">
+            <span class="logotype-brand">vet life</span><span class="logotype-rule"></span><span class="logotype-title">Centro Veterinário</span><span class="logotype-year">2026</span>
+          </span>
+          <span class="micro-upper" style="margin-top:var(--s-2);">Relatório Financeiro &amp; Auditoria · Jan–Nov 2026</span>
+        </div>
+        <div class="colophon-col">
+          <span class="micro-upper">Fontes dos Dados</span>
+          <p>DRE pós-ajustes derivada dos Lançamentos Financeiros do SimplesVet (74 contas, jan–nov/2026) integrada ao Relatório de Auditoria Financeira pré-correções da ADR Contabilidade (jan–out/2026, emitido em 11/11/2026).</p>
+        </div>
+        <div class="colophon-col">
+          <span class="micro-upper">Navegação &amp; Acessibilidade</span>
+          <p>Pressione J / K para percorrer as 11 seções, teclas 1–0 para saltar às seções 01–10, A para ir direto à Auditoria ADR (Seção 11), G para a grade editorial e &ldquo;Temas&rdquo; para as 7 paletas WCAG 2.2 AA.</p>
+        </div>
+        <div class="colophon-col">
+          <span class="micro-upper">Nota Metodológica</span>
+          <p>O 1º semestre compreende 6 meses (Jan–Jun) e o 2º semestre 5 meses fechados (Jul–Nov); por isso as comparações da Seção 03 e da tabela final utilizam médias mensais. Todos os gráficos oferecem tabela acessível e exportação CSV.</p>
+        </div>
+      </div>
+
+      <div class="colophon-bottom" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:var(--s-3);">
+        <button type="button" class="fig-table-btn" id="footerCoverBtn">Ver capa de abertura</button>
+        <a href="#s01" class="back-top">Voltar ao topo ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <dialog id="themePanel" class="theme-panel" aria-labelledby="themePanelTitle">
+    <div class="theme-panel-inner" id="themePanelInner">
+      <div class="theme-panel-band">
+        <div class="theme-panel-band-left">
+          <span class="band-folio num">CP</span>
+          <h2 id="themePanelTitle">Painel de temas</h2>
+        </div>
+        <button type="button" class="band-btn" id="themePanelClose">
+          <span>Fechar</span>
+          <span class="band-close-x" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <div class="theme-panel-body">
+        <p class="mono-meta">Paleta de cores</p>
+        <p class="theme-panel-lede">Recolore todas as seções, gráficos e controles com contraste WCAG 2.2 AA. O layout permanece idêntico.</p>
+        <fieldset class="theme-list" id="themeList">
+          <legend class="sr-only">Paleta de cores</legend>
+        </fieldset>
+      </div>
+
+      <div class="theme-panel-footer">
+        <button type="button" class="seg-btn" id="themeReset">Restaurar padrão</button>
+        <span class="mono-meta" id="themeStorageNote">Salvo neste dispositivo</span>
+      </div>
+      <p id="themeStatus" role="status" aria-live="polite" class="sr-only"></p>
+    </div>
+  </dialog>
+
+  <div role="tooltip" id="tt" hidden>
+    <div class="tt-cat" id="ttCat"></div>
+    <div class="tt-val" id="ttVal"></div>
+    <div class="tt-sub" id="ttSub"></div>
+  </div>
+  <div class="sr-only" id="liveRegion" aria-live="polite"></div>
+
+  <script type="module" src="./src/dashboard.ts"></script>
+</body>
+</html>

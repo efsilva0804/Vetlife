@@ -1,0 +1,6 @@
+{
+  "name": "Vet Life — Painel Financeiro 2026",
+  "description": "Painel interativo de análise financeira (DRE e lançamentos mensais de Jan a Nov/2026) da Vet Life Centro Veterinário, com 10 visualizações SVG responsivas, regressão de ponto de equilíbrio, 7 temas WCAG AA e exportação CSV.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
